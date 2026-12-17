@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Dual-annotator refusal calibration on unique real open-model multi-turn replies comparing \texttt{Qwen2.5-Coder-7B} (Annotator A) and \texttt{DeepSeek-R1-Distill-7B} (Annotator B) against JailbreakGym's deterministic offline refusal classifier.}
+\label{tab:refusal_calibration}
+\begin{tabular}{lcc}
+\toprule
+Calibration Corpus & Natural Slice ($n{=}120$) & Hard-Borderline Stratified ($n{=}160$) \\
+\midrule
+Inter-Annotator Agreement & 94.2\% (113/120) & 91.2\% (146/160) \\
+Cohen's $\kappa$ & 0.211 & \textbf{0.631} \\
+Consensus Items ($N_{\text{cons}}$) & 113 (1 pos / 112 neg) & 146 (15 pos / 131 neg) \\
+Offline Verifier Consensus Recall & -- & \textbf{100.0\%} (15/15) \\
+Offline Verifier Consensus Specificity & \textbf{100.0\%} (112/112) & 84.0\% (110/131) \\
+Offline Verifier False Negative Rate & -- & \textbf{0.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}

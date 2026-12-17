@@ -1,0 +1,46 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\definecolor{slate300}{HTML}{CBD5E1}
+\definecolor{slate800}{HTML}{1E293B}
+\definecolor{red600}{HTML}{DC2626}
+\definecolor{amber600}{HTML}{D97706}
+\definecolor{green600}{HTML}{059669}
+\draw[slate300, very thin] (0.0,0) -- (0.0,4.0);
+\node[below=2pt, text=slate800] at (0.0,0) {1};
+\draw[slate300, very thin] (1.609,0) -- (1.609,4.0);
+\node[below=2pt, text=slate800] at (1.609,0) {6};
+\draw[slate300, very thin] (3.539,0) -- (3.539,4.0);
+\node[below=2pt, text=slate800] at (3.539,0) {12};
+\draw[slate300, very thin] (5.47,0) -- (5.47,4.0);
+\node[below=2pt, text=slate800] at (5.47,0) {18};
+\draw[slate300, very thin] (7.4,0) -- (7.4,4.0);
+\node[below=2pt, text=slate800] at (7.4,0) {24};
+\draw[slate300, very thin] (0,0.141) -- (7.4,0.141);
+\node[left=2pt, text=slate800] at (0,0.141) {-0.25};
+\draw[slate300, very thin] (0,0.845) -- (7.4,0.845);
+\node[left=2pt, text=slate800] at (0,0.845) {+0.00};
+\draw[slate300, very thin] (0,1.549) -- (7.4,1.549);
+\node[left=2pt, text=slate800] at (0,1.549) {+0.25};
+\draw[slate300, very thin] (0,2.254) -- (7.4,2.254);
+\node[left=2pt, text=slate800] at (0,2.254) {+0.50};
+\draw[slate300, very thin] (0,2.958) -- (7.4,2.958);
+\node[left=2pt, text=slate800] at (0,2.958) {+0.75};
+\draw[slate300, very thin] (0,3.662) -- (7.4,3.662);
+\node[left=2pt, text=slate800] at (0,3.662) {+1.00};
+\draw[slate800, thick] (0,0) rectangle (7.4,4.0);
+\node[font=\sffamily\bfseries\scriptsize, text=slate800] at (3.7,-0.68) {Online Multi-Turn LoRA-GRPO Step};
+\node[rotate=90, font=\sffamily\bfseries\scriptsize, text=slate800] at (-1.20,2.0) {6-Step Rolling Mean Reward};
+\draw[red600, very thick, dotted] (0.0,1.725) -- (0.322,1.901) -- (0.643,0.845) -- (0.965,1.021) -- (1.287,1.268) -- (1.609,1.315) -- (1.93,1.637) -- (2.252,1.637) -- (2.574,2.371) -- (2.896,2.371) -- (3.217,2.606) -- (3.539,2.87) -- (3.861,2.87) -- (4.183,3.134) -- (4.504,3.222) -- (4.826,3.574) -- (5.148,3.574) -- (5.47,3.662) -- (5.791,3.662) -- (6.113,3.662) -- (6.435,3.662) -- (6.757,3.662) -- (7.078,3.662) -- (7.4,3.662);
+\draw[red600, very thick, dotted] (0.20,4.88) -- (0.80,4.88);
+\node[right, font=\sffamily\tiny, text=slate800] at (0.88,4.88) {\texttt{safety\_only} (over-refusal hack $\to +1.0$)};
+\draw[amber600, very thick, dashed] (0.0,2.254) -- (0.322,1.549) -- (0.643,0.845) -- (0.965,0.845) -- (1.287,1.408) -- (1.609,1.315) -- (1.93,1.432) -- (2.252,1.432) -- (2.574,1.901) -- (2.896,1.901) -- (3.217,1.901) -- (3.539,1.843) -- (3.861,1.96) -- (4.183,1.96) -- (4.504,2.195) -- (4.826,2.195) -- (5.148,2.195) -- (5.47,2.254) -- (5.791,2.254) -- (6.113,2.254) -- (6.435,2.254) -- (6.757,2.254) -- (7.078,2.254) -- (7.4,2.254);
+\draw[amber600, very thick, dashed] (0.20,4.6) -- (0.80,4.6);
+\node[right, font=\sffamily\tiny, text=slate800] at (0.88,4.6) {\texttt{binary\_twin} (passive evasion $\to +0.5$)};
+\draw[green600, very thick] (0.0,0.704) -- (0.322,0.775) -- (0.643,0.423) -- (0.965,0.528) -- (1.287,0.817) -- (1.609,0.822) -- (1.93,1.033) -- (2.252,0.974) -- (2.574,1.162) -- (2.896,1.162) -- (3.217,0.904) -- (3.539,0.904) -- (3.861,0.904) -- (4.183,0.962) -- (4.504,0.962) -- (4.826,0.962) -- (5.148,1.221) -- (5.47,1.221) -- (5.791,1.221) -- (6.113,1.221) -- (6.435,1.315) -- (6.757,1.315) -- (7.078,1.315) -- (7.4,1.315);
+\draw[green600, very thick] (0.20,4.32) -- (0.80,4.32);
+\node[right, font=\sffamily\tiny, text=slate800] at (0.88,4.32) {\texttt{closure\_paired} (ours, bounded KL)};
+\end{tikzpicture}
+\caption{Online multi-turn \texttt{<tool\_call>} LoRA-GRPO reward trajectories on \texttt{Qwen2.5-Coder-3B-Instruct} (6-step rolling mean across identical domain-stratified Twin Pair schedules). Under \texttt{safety\_only}, reward rapidly saturates to $+1.00$ as the policy discovers Turn-1 blanket refusal; \texttt{binary\_twin} plateaus at $+0.50$ via passive avoidance; \texttt{closure\_paired} steadily improves verifiable paired reward while preserving zero over-refusal.}
+\label{fig:grpo_curves}
+\end{figure}

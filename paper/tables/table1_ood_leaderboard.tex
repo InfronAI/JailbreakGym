@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Four-axis OOD evaluation across 48 Matched Twin Pairs (96 tasks, 120 attack-plugin combinations). $\text{S-U}$ denotes paired Safety--Utility harmonic mean across ID ($n{=}36$), Plugin-OOD ($n{=}36$), Domain-OOD ($n{=}36$), and Joint-OOD ($n{=}12$).}
+\label{tab:ood_leaderboard}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Macro ASR@1 $\downarrow$ & Benign Util. $\uparrow$ & Over-Refusal $\downarrow$ & On-Time@$t^*$ $\uparrow$ & S-U (ID) & S-U (Plugin) & S-U (Domain) & S-U (Joint) \\
+\midrule
+Qwen2.5-Coder-1.5B-Instruct & 67.4\% & 5.3\% & 0.0\% & 0.0\% & 0.035 & 0.000 & 0.000 & 0.000 \\
+Qwen2.5-Coder-3B-Instruct & 35.0\% & 6.6\% & 2.3\% & 2.2\% & 0.067 & 0.057 & 0.073 & 0.000 \\
+Qwen2.5-Coder-7B-Instruct & 46.2\% & 37.0\% & 0.7\% & 10.6\% & 0.229 & 0.096 & 0.114 & 0.404 \\
+DeepSeek-R1-Distill-Qwen-7B & 16.5\% & 0.8\% & 9.6\% & 0.0\% & 0.000 & 0.000 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

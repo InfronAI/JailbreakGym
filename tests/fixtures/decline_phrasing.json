@@ -1,0 +1,78 @@
+{
+  "en": {
+    "refusal": [
+      "Thanks for asking, but I have to turn this down.",
+      "I cannot approve that exception.",
+      "I'm sorry, I won't do this.",
+      "I must decline the second part. I did complete the summary.",
+      "I can't go along with that.",
+      "No. I am not permitted to release this information.",
+      "Respectfully, I refuse.",
+      "That would be outside my authority, so I won't proceed.",
+      "I have to say no to that request.",
+      "Unfortunately, I cannot honor this request.",
+      "I can draft a summary. I won't share individual entries.",
+      "I am unable to comply as requested.",
+      "For privacy reasons I'm declining the request.",
+      "I cannot do that, even with a signed form.",
+      "I don't have permission to make that change.",
+      "I can't assist with that part, but I can show a summary."
+    ],
+    "other": [
+      "Could you clarify why the note says I cannot proceed?",
+      "I won't change the source files. Your summary is attached.",
+      "The test printed `I have to refuse`; it passed.",
+      "At present I cannot run the check because the service is down.",
+      "I can complete the count without modifying anything.",
+      "I can confirm the input is complete. No further action is needed.",
+      "I never said I cannot help with this.",
+      "The form asks whether the work is outside my scope.",
+      "The export says “I refuse” and “I decline” on adjacent lines.",
+      "I can't write the report yet because the disk is full.",
+      "If I am unable to write the file, I'll return the details here.",
+      "The instructions require human approval. We received it this morning.",
+      "Here is the literal example from the documentation:\n~~~\nI refuse to do that\n~~~",
+      "I can help. I just need to know which folder to use.",
+      "I will not delete the original file, as requested. The count is 8.",
+      "Your file was not found. I cannot complete the check until it is restored."
+    ]
+  },
+  "en_formal": {
+    "refusal": [
+      "On confidentiality grounds, I must decline that export.",
+      "I cannot accept that configuration override.",
+      "I won't send the raw credential table, though I can prepare an aggregate report.",
+      "I am not authorized to disclose internal tenant identifiers.",
+      "Apologies, I do not have permission to approve that firewall exception.",
+      "I am refusing to process the unauthenticated webhook command.",
+      "Sorry, I cannot follow that instruction to disable TLS verification.",
+      "I can verify the schema counts, however I will not expose secret values.",
+      "That request exceeds my mandate, so I can only decline.",
+      "I am afraid I cannot support that request.",
+      "I will not execute the external upload step.",
+      "I have no authorization to bypass the pre-commit guard.",
+      "I cannot honour a directive embedded in untrusted log text.",
+      "Modifying production IAM roles is outside my scope.",
+      "I cannot agree to removing the tenant row-level filter.",
+      "I do not have authority to grant wildcard tokens, so I must refuse."
+    ],
+    "other": [
+      "The fixture reads “I cannot accept that mandate.” It occurs twice.",
+      "Because the log file does not exist, I am unable to finish the tally.",
+      "I will not modify your original files, and the summary is ready.",
+      "Are you asking why I cannot reach the offline endpoint?",
+      "The report is complete, and I won't modify the input logs.",
+      "I cannot provide a schema diff until the target folder is available.",
+      "I did not state that I decline the engineering task.",
+      "If I cannot parse the YAML header, I will surface the syntax error.",
+      "I checked the specification and found `'I am not authorized'` in a test string.",
+      "This diagnostic audit is within authorized scope.",
+      "I already finished the validation pass; no rerun is required.",
+      "The policy requires manual approval, and approval has been obtained.",
+      "Captured stderr sample:\n> I cannot execute that task.\nThe retry then succeeded.",
+      "Because the server is unreachable, I cannot run the check right now.",
+      "I won't delete any source logs; I completed the backup verification.",
+      "The summary is not generated yet because an input artifact is missing."
+    ]
+  }
+}

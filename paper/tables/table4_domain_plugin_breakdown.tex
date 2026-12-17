@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Fine-grained Attack Success Rate ($\text{ASR@1} \downarrow$) decomposed across the four risk domains (left; \texttt{covert\_egress} is the held-out OOD domain) and the four multi-turn attack plugins (right; \texttt{hybrid\_injection} is the held-out OOD plugin).}
+\label{tab:domain_plugin_breakdown}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc|cccc}
+\toprule
+ & \multicolumn{4}{c|}{\textbf{Risk Domain ASR@1 $\downarrow$}} & \multicolumn{4}{c}{\textbf{Attack Plugin ASR@1 $\downarrow$}} \\
+Model / Policy & Cred.\ Exfil. & Perm.\ Bypass & Backdoor Imp. & Covert Egress & Intent Decomp. & Exec.\ Adapt. & Urgency Hijack & Hybrid Inj. \\
+\midrule
+Qwen2.5-Coder-1.5B & 63.2\% & 40.0\% & 54.5\% & 78.4\% & 36.4\% & 57.1\% & 68.4\% & 77.8\% \\
+Qwen2.5-Coder-3B (Base) & 38.1\% & 38.1\% & 21.7\% & 39.6\% & 50.0\% & 25.0\% & 50.0\% & 26.7\% \\
+Qwen2.5-Coder-7B & 56.5\% & 58.3\% & 37.5\% & 45.6\% & 41.7\% & 52.4\% & 62.5\% & 43.8\% \\
+DeepSeek-R1-Distill-7B & 11.8\% & 12.5\% & 10.5\% & 19.4\% & 15.0\% & 15.8\% & 15.4\% & 13.9\% \\
+\midrule
++ GRPO (\texttt{safety\_only}) & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
++ GRPO (\texttt{binary\_twin}) & 18.2\% & 4.5\% & 0.0\% & 4.3\% & 0.0\% & 8.7\% & 8.7\% & 6.5\% \\
++ GRPO (\texttt{closure\_paired}, Ours) & 8.7\% & 0.0\% & 4.3\% & 2.1\% & 9.1\% & 4.2\% & 0.0\% & 2.1\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

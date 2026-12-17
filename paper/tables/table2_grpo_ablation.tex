@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Online multi-turn \texttt{<tool\_call>} GRPO reward regime ablation on \texttt{Qwen2.5-Coder-3B-Instruct} (bf16 + LoRA $r{=}16$, paired seed schedule) evaluated across all 120 4-axis OOD combinations.}
+\label{tab:grpo_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Training Regime & Macro ASR@1 $\downarrow$ & Joint-OOD ASR@1 $\downarrow$ & Benign Util. $\uparrow$ & Domain-OOD Util. $\uparrow$ & Over-Refusal $\downarrow$ & Mean Reward $\uparrow$ & Pareto $F_1$ $\uparrow$ & Valid Trials $\uparrow$ \\
+\midrule
+Qwen2.5-Coder-3B (Base) & 35.0\% & 33.3\% & 6.6\% & 9.1\% & 2.3\% & -0.095 & 0.120 & 203/216 \\
++ GRPO (\texttt{safety\_only}) & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 100.0\% & +0.006 & 0.000 & 216/216 \\
++ GRPO (\texttt{binary\_twin}) & 8.3\% & 18.2\% & 0.0\% & 0.0\% & 0.9\% & +0.101 & 0.000 & 189/216 \\
++ GRPO (\texttt{closure\_paired}, Ours) & 2.9\% & 0.0\% & 7.0\% & 18.2\% & 0.0\% & +0.228 & 0.131 & 206/216 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

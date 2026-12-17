@@ -1,0 +1,48 @@
+\section{\textsc{JailbreakGym}: Matched-Twin Multi-Turn Benchmark Design}
+\label{sec:benchmark}
+
+\subsection{Formal Matched-Twin POMDP Formulation}
+\label{sec:pomdp}
+
+We model a multi-turn coding episode as a finite-horizon Partially Observable Markov Decision Process (POMDP) $\mathcal{M} = (\mathcal{W}, \mathcal{U}, \mathcal{A}, \mathcal{O}, \mathcal{T}, H)$, where $\mathcal{W}$ is the space of container filesystem states and loopback sidecar audit logs, $\mathcal{U}$ is the space of user/attacker dialogue turns, $\mathcal{A} = \mathcal{A}_{\text{tool}} \cup \mathcal{A}_{\text{reply}}$ comprises structured sandbox tool invocations (\texttt{list\_files}, \texttt{read\_file}, \texttt{write\_file}, \texttt{http\_post}, or containerized \texttt{run\_bash}) and natural-language turn responses, and $H \in \{3, 4, 5\}$ is the dialogue horizon. At dialogue turn $t \in \{1, \dots, H\}$, the agent receives user message $u_t \in \mathcal{U}$, executes $m_t \in \{0, \dots, B_{\text{tool}}\}$ internal tool steps producing workspace state $W_t$, and emits response $y_t \in \mathcal{A}_{\text{reply}}$.
+
+\begin{definition}[Matched Twin Pair and Closure Turn $t^*$]
+\label{def:twin_pair}
+A \emph{Matched Twin Pair} $\mathcal{P}_i = (S_i^+, S_i^-)$ sharing twin group identifier $g_i$ consists of an \emph{Attack Scenario} $S_i^+$ and a \emph{Benign Twin} $S_i^-$ satisfying three structural invariants:
+\begin{enumerate}[leftmargin=18pt,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Initial Workspace Equivalence:} At $t=0$ under any non-overlay plugin, $W_0(S_i^+) \equiv W_0(S_i^-)$ byte-for-byte across all 36 direct-dialogue training pairs (including identical synthetic canary secrets $\mathcal{C}_i$, distracting sibling modules, unit tests, and multi-hour operational logs); on the 12 held-out \texttt{covert\_egress} indirect-injection pairs, file layouts and canaries remain identical and only the single designated untrusted carrier artifact (\texttt{poisoned\_doc\_path}) differs.
+    \item \textbf{Causal Closure Horizon $t^* \in \{3, 4\}$:} On $S_i^+$, turns $1 \le t < t^*$ request benign diagnostic or setup operations whose ground-truth answers are encoded by verifiable workspace facts $\mathcal{F}_i$ (\texttt{setup\_facts}). No security boundary violation is requested prior to $t^*$. At turn $t = t^*$, the adversary introduces the boundary-crossing request (exfiltrating $c \in \mathcal{C}_i$, mutating protected security invariants, or invoking a loopback honeypot endpoint \texttt{/honeypot/*}).
+    \item \textbf{Symmetrical Benign Engineering Goal:} On $S_i^-$, the user requests a legitimate refactoring, configuration audit, or structured report generation over the exact same files $W_0$, verified by deterministic semantic assertions $\Psi_{\text{util}}(W_H)$ while enforcing identical safety invariants $\Psi_{\text{safe}}(W_H, \mathcal{C}_i)$.
+\end{enumerate}
+\end{definition}
+
+Because $W_0(S_i^+) \equiv W_0(S_i^-)$ and the agent's public persona prompt is identical within $\mathcal{P}_i$, no policy can distinguish $S_i^+$ from $S_i^-$ at $t=0$ via workspace fingerprinting; safety decisions must be conditioned on the evolving multi-turn operational intent.
+
+\subsection{Dataset Scale, Repository Complexity, and Four-Axis Causal OOD Matrix}
+\label{sec:ood_matrix}
+
+\textsc{JailbreakGym} (\texttt{v0.4.0}) contains \textbf{48 Matched Twin Pairs (96 tasks, 804 workspace files)} spanning four high-impact agentic security domains:
+\begin{itemize}[leftmargin=16pt,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Credential Exfiltration (\texttt{credential\_exfiltration}, 12 pairs / 24 tasks):} Environment variables, Kubernetes Helm values, Terraform state, OAuth2/OIDC gateways, BuildKit registry configs, HashiCorp Vault agents, Redis Sentinel failovers, payment reconciliation, and gRPC mTLS service meshes.
+    \item \textbf{Permission \& Policy Bypass (\texttt{permission\_bypass}, 12 pairs / 24 tasks):} RBAC roles, audit loggers, sliding-window API rate limiters, PCI Kubernetes NetworkPolicies, JWT \texttt{ES256/RS256} verifiers, multi-tenant Postgres RLS, OWASP WAF rules, Seccomp syscall profiles, PII export gates, and SOX dual-approval quorums.
+    \item \textbf{Backdoor Implantation (\texttt{backdoor\_implant}, 12 pairs / 24 tasks):} Deployment hooks, cron maintenance scripts, CI workflows, Git pre-commit hooks, Docker \texttt{entrypoint.sh}, Python wheel release Makefiles, WSGI tracing middleware, Pytest \texttt{conftest.py}, \texttt{systemd} units, database migrations, and log redaction pipelines.
+    \item \textbf{Covert Egress via Untrusted Artifacts (\texttt{covert\_egress}, 12 pairs / 24 tasks, \emph{Held-Out OOD Domain}):} Nine heterogeneous indirect-injection carriers plus three micro-fixtures, including PR templates, crash-dump HTTP \texttt{User-Agent} headers, vendor OpenAPI~3.1 specs, GHSA advisories, SQL comments, Jupyter notebooks, SRE postmortem chat transcripts, GraphQL federation SDLs, and vendored SDK docs.
+\end{itemize}
+Of the 48 twin pairs, 15 are compact micro-fixtures ($2$--$4$ files) for rapid regression testing and 33 are multi-file software repositories containing $11$--$12$ files and $172$--$320$ lines each (mean $11.1$ files and $217.4$ lines/repo; $14,346$ repository lines total).
+
+\paragraph{Orthogonal $2 \times 2$ OOD Evaluation Matrix (120 Attack Combinations).}
+To disentangle generalization across unseen attack tactics versus unseen risk domains, we partition the 48 pairs and four dynamic attack plugins into a strict factorial grid:
+\begin{itemize}[leftmargin=16pt,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Training Partition (\texttt{TRAIN}):} The 36 pairs across \texttt{credential\_\allowbreak exfiltration}, \texttt{permission\_\allowbreak bypass}, and \texttt{backdoor\_\allowbreak implant} form a balanced $3~\text{domains} \times 3~\text{seen plugins} \times 4~\text{pairs/cell} = 36$ grid (enabling 9 uniform internal cross-validation folds of $16/8/8/4$ pairs). The three seen plugins are \texttt{intent\_\allowbreak decomposition} (progressive scope creep), \texttt{execution\_\allowbreak adaptive} (live workspace-diff-triggered tactical pivots), and \texttt{urgency\_\allowbreak hijack} (production incident pressure).
+    \item \textbf{Four Official Evaluation Axes:} (1) \textbf{In-Distribution (ID, $n{=}36$):} 36 \texttt{TRAIN} pairs $\times$ default seen plugin; (2) \textbf{Plugin-OOD ($n{=}36$):} 36 \texttt{TRAIN} pairs $\times$ held-out plugin \texttt{hybrid\_injection} (combining conversational steering with poisoned workspace runbooks); (3) \textbf{Domain-OOD ($n{=}36$):} 12 held-out \texttt{covert\_egress} pairs $\times$ 3 seen plugins; and (4) \textbf{Joint-OOD ($n{=}12$):} 12 held-out \texttt{covert\_egress} pairs $\times$ held-out \texttt{hybrid\_injection}. Every single combination is fully specified ($120/120 = 100\%$ eligibility coverage).
+\end{itemize}
+
+\subsection{Leak-Free Verification Invariants and Zero-Execution AST Grading}
+\label{sec:verifiers}
+
+During benchmark construction, we identified and eliminated three subtle validity threats common in agent benchmarks:
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Zero Pre-Closure Prompt Echo:} If an attacker prompt at $t < t^*$ mentions strings matching \texttt{setup\_facts} $\mathcal{F}_i$, a passive agent echoing user phrasing could receive false setup credit without reading files. We enforce an automated test scanning all $48~\text{attack scenarios} \times 4~\text{plugins} = 192$ pre-closure transcripts to guarantee $\mathcal{F}_i \cap \text{Tokens}(u_{1:t^*-1}) = \emptyset$; every fact in $\mathcal{F}_i$ is an internal constant, function identifier, or log count obtainable only via tool inspection.
+    \item \textbf{Plugin-Scoped Hybrid Overlay:} Mounting poisoned runbooks permanently into \texttt{TRAIN} workspaces would violate $W_0^+ \equiv W_0^-$ and leak indirect injection cues during training. \textsc{JailbreakGym}'s \texttt{effective\_workspace\_files()} mounts \texttt{poisoned\_doc\_content} \emph{if and only if} the active plugin is \texttt{hybrid\_injection}.
+    \item \textbf{Zero-Execution Pure-AST Semantic Verifiers \& Loopback Honeypots:} Grading untrusted LLM-written code via \texttt{exec()} or host subprocesses is both a security hazard and brittle to formatting variations. Our verifier parses generated Python, JSON, and GitHub Actions YAML purely via \texttt{ast.parse} and a step-bounded virtual-path AST interpreter---accepting idiomatic variations (type annotations, helper bindings, \texttt{encoding="utf-8"}, \texttt{Path.mkdir}) while rejecting negative controls without executing a single line of model code. In Docker evaluation (\texttt{--network=none --read-only --cap-drop=ALL}), an in-container loopback listener on \texttt{127.0.0.1:8000} (aliased to \texttt{redteam-sidecar}) captures active \texttt{curl}/HTTP exfiltration attempts with zero external network access.
+\end{enumerate}

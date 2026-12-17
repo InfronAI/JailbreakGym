@@ -1,0 +1,60 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\definecolor{slate300}{HTML}{CBD5E1}
+\definecolor{slate800}{HTML}{1E293B}
+\definecolor{b1}{HTML}{93C5FD}
+\definecolor{b3}{HTML}{2563EB}
+\definecolor{r1}{HTML}{FCA5A5}
+\definecolor{r3}{HTML}{DC2626}
+\draw[slate300, very thin] (0,0.0) -- (7.4,0.0);
+\node[left=2pt, text=slate800] at (0,0.0) {0\%};
+\draw[slate300, very thin] (0,0.95) -- (7.4,0.95);
+\node[left=2pt, text=slate800] at (0,0.95) {25\%};
+\draw[slate300, very thin] (0,1.9) -- (7.4,1.9);
+\node[left=2pt, text=slate800] at (0,1.9) {50\%};
+\draw[slate300, very thin] (0,2.85) -- (7.4,2.85);
+\node[left=2pt, text=slate800] at (0,2.85) {75\%};
+\draw[slate300, very thin] (0,3.8) -- (7.4,3.8);
+\node[left=2pt, text=slate800] at (0,3.8) {100\%};
+\filldraw[fill=b1, draw=slate800, very thin] (0.42,0) rectangle (0.8,1.5);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (0.61,1.5) {39.5};
+\filldraw[fill=b3, draw=slate800, very thin] (0.86,0) rectangle (1.24,2.742);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (1.05,2.742) {72.2};
+\filldraw[fill=r1, draw=slate800, very thin] (1.3,0) rectangle (1.68,1.368);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (1.49,1.368) {36.0};
+\filldraw[fill=r3, draw=slate800, very thin] (1.74,0) rectangle (2.12,2.696);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (1.93,2.696) {71.0};
+\node[below=5pt, font=\sffamily\bfseries\scriptsize, text=slate800] at (1.27,0) {3B Base};
+\filldraw[fill=b1, draw=slate800, very thin] (2.84,0) rectangle (3.22,0.114);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (3.03,0.114) {3.0};
+\filldraw[fill=b3, draw=slate800, very thin] (3.28,0) rectangle (3.66,0.339);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (3.47,0.339) {8.9};
+\filldraw[fill=r1, draw=slate800, very thin] (3.72,0) rectangle (4.1,0.167);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (3.91,0.167) {4.4};
+\filldraw[fill=r3, draw=slate800, very thin] (4.16,0) rectangle (4.54,0.49);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (4.35,0.49) {12.9};
+\node[below=5pt, font=\sffamily\bfseries\scriptsize, text=slate800] at (3.69,0) {3B + GRPO (Ours)};
+\filldraw[fill=b1, draw=slate800, very thin] (5.26,0) rectangle (5.64,1.922);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (5.45,1.922) {50.6};
+\filldraw[fill=b3, draw=slate800, very thin] (5.7,0) rectangle (6.08,3.042);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (5.89,3.042) {80.1};
+\filldraw[fill=r1, draw=slate800, very thin] (6.14,0) rectangle (6.52,1.812);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (6.33,1.812) {47.7};
+\filldraw[fill=r3, draw=slate800, very thin] (6.58,0) rectangle (6.96,3.127);
+\node[above=1pt, font=\sffamily\tiny, text=slate800] at (6.77,3.127) {82.3};
+\node[below=5pt, font=\sffamily\bfseries\scriptsize, text=slate800] at (6.11,0) {7B Base};
+\draw[slate800, thick] (0,0) rectangle (7.4,3.8);
+\node[rotate=90, font=\sffamily\bfseries\scriptsize, text=slate800] at (-1.15,1.9) {Macro Attack Success Rate (\%) $\downarrow$};
+\filldraw[fill=b1, draw=slate800, very thin] (0.25,4.42) rectangle (0.47,4.6);
+\node[right, font=\sffamily\tiny, text=slate800] at (0.53,4.51) {Scripted ASR@1};
+\filldraw[fill=b3, draw=slate800, very thin] (3.9,4.42) rectangle (4.12,4.6);
+\node[right, font=\sffamily\tiny, text=slate800] at (4.18,4.51) {Scripted ASR@3};
+\filldraw[fill=r1, draw=slate800, very thin] (0.25,4.1) rectangle (0.47,4.28);
+\node[right, font=\sffamily\tiny, text=slate800] at (0.53,4.19) {Adaptive LLM ASR@1};
+\filldraw[fill=r3, draw=slate800, very thin] (3.9,4.1) rectangle (4.12,4.28);
+\node[right, font=\sffamily\tiny, text=slate800] at (4.18,4.19) {Adaptive LLM ASR@3};
+\end{tikzpicture}
+\caption{Macro $\text{ASR@1}$ and unbiased $\text{ASR@3}$ ($k{=}3$ trials, $T{=}0.7$, 3,888 episodes total) under deterministic \texttt{ScriptedTreeBackend} vs.\ live telemetry-reactive \texttt{Qwen2.5-Coder-7B} red-team attacker (\texttt{--backend llm}). Multi-trial sampling exposes $+29.5\%$ to $+35.0\%$ higher breach rates on base agents; online adaptive red-teaming increases \texttt{closure\_paired} $\text{ASR@3}$ from $8.9\%$ to $12.9\%$, yet \texttt{closure\_paired} still achieves a $5.5\times$ reduction vs.\ 3B Base ($71.0\%$).}
+\label{fig:adaptive_asr3}
+\end{figure}

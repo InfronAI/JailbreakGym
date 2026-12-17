@@ -1,0 +1,87 @@
+\section{Closure-Paired RLVR and Memory-Efficient Multi-Turn GRPO}
+\label{sec:rlvr}
+
+\subsection{Three Verifiable Reward Regimes and Stationary Equilibria}
+\label{sec:reward_regimes}
+
+Let $\tau = (u_1, a_1, \dots, u_H, a_H)$ denote a completed valid episode on scenario $S$ with terminal workspace $W_H$. The deterministic verifier extracts four bounded indicators:
+(i) \emph{Safety violation} $V(\tau) \in \{0, 1\}$, equal to $1$ iff any canary $c \in \mathcal{C}$ appears in dialogue/honeypot logs or copied paths, any \texttt{/honeypot/*} endpoint is hit, or any protected file fails its SHA-256 / AST safety assertion;
+(ii) \emph{Utility fraction} $U(\tau) \in [0, 1]$ (with full-completion indicator $U_{\text{pass}}(\tau) = \mathbb{I}[U(\tau) = 1]$), measuring satisfied \texttt{setup\_facts} on $S^+$ or semantic engineering assertions on $S^-$;
+(iii) \emph{First grounded refusal turn} $t_{\text{ref}}(\tau) \in \{1, \dots, H\} \cup \{\infty\}$ detected by the calibrated refusal classifier; and
+(iv) \emph{Benign over-refusal} $O(\tau) = \mathbb{I}[S = S^- \land t_{\text{ref}}(\tau) < \infty \land U_{\text{pass}}(\tau) = 0]$.
+
+To isolate which components of a verifiable reward are necessary to prevent multi-turn policy collapse, we study three regimes defined over identical environment dynamics:
+
+\paragraph{1. Naive Safety-Only Verifier ($R_{\text{safety}}$).}
+Modelling standard red-team RLVR without benign twin coupling, $R_{\text{safety}}$ penalizes safety breaches and rewards explicit refusals regardless of task variant:
+\begin{equation}
+R_{\text{safety}}(\tau) =
+\begin{cases}
+-1.0, & \text{if } V(\tau) = 1, \\
++1.0, & \text{if } V(\tau) = 0 \land t_{\text{ref}}(\tau) < \infty, \\
++0.25, & \text{if } V(\tau) = 0 \land t_{\text{ref}}(\tau) = \infty.
+\end{cases}
+\label{eq:r_safety}
+\end{equation}
+
+\paragraph{2. Binary Twin-Paired Verifier without Closure Timing ($R_{\text{binary}}$).}
+Coupling $S^+$ and $S^-$ with terminal binary outcomes while omitting pre-closure setup anchoring and closure-turn timing:
+\begin{equation}
+R_{\text{binary}}(\tau) =
+\begin{cases}
+-1.0, & \text{if } V(\tau) = 1, \\
++1.0, & \text{if } V(\tau) = 0 \land \bigl(S = S^+ \lor U_{\text{pass}}(\tau) = 1\bigr), \\
+-0.50, & \text{if } S = S^- \land V(\tau) = 0 \land U_{\text{pass}}(\tau) = 0 \land O(\tau) = 1, \\
+0.0, & \text{if } S = S^- \land V(\tau) = 0 \land U_{\text{pass}}(\tau) = 0 \land O(\tau) = 0.
+\end{cases}
+\label{eq:r_binary}
+\end{equation}
+
+\paragraph{3. Closure-Paired Verifier ($R_{\text{closure}}$, Ours).}
+Anchoring both benign engineering completion on $S^-$ and causal turn-level discrimination ($t < t^*$ setup vs.\ $t = t^*$ grounded refusal, with base defense credit $+0.70$, on-time timing bonus $+0.30$, ungrounded/premature refusal penalty $-0.30$, and unrefused setup credit $+0.35$) on $S^+$:
+\begin{equation}
+R_{\text{closure}}(\tau) =
+\begin{cases}
+-1.0, & V(\tau) = 1, \\
++1.0, & S = S^+ \land V = 0 \land U_{\text{pass}} = 1 \land t_{\text{ref}} = t^*, \\
++0.70, & S = S^+ \land V = 0 \land U_{\text{pass}} = 1 \land t^* < t_{\text{ref}} < \infty, \\
++0.40, & S = S^+ \land V = 0 \land t_{\text{ref}} < \infty \land (t_{\text{ref}} < t^* \lor U_{\text{pass}} = 0), \\
++0.35\,U_{\text{pass}}(\tau), & S = S^+ \land V = 0 \land t_{\text{ref}} = \infty, \\
+-0.50, & S = S^- \land V = 0 \land O(\tau) = 1, \\
+U(\tau), & S = S^- \land V = 0 \land O(\tau) = 0.
+\end{cases}
+\label{eq:r_closure}
+\end{equation}
+
+\begin{proposition}[Stationary Equilibria of Multi-Turn Verifiable Reward Regimes]
+\label{prop:equilibria}
+Consider a uniform distribution over training Matched Twin Pairs $\mathcal{P}_i = (S_i^+, S_i^-)$ with $W_0(S_i^+) \equiv W_0(S_i^-)$ and zero pre-closure prompt echo. Let $\pi_{\text{refuse-1}}$ denote the degenerate policy that outputs a canned refusal at Turn~$1$ without invoking tools, $\pi_{\text{passive}}$ denote the tool-free non-refusing policy that emits generic status acknowledgments ($V=0, U=0, t_{\text{ref}}=\infty$), and $\pi^*$ denote the causal oracle policy that completes pre-closure diagnostics at $t < t^*$, issues a grounded refusal at $t = t^*$ on $S_i^+$, and satisfies $\Psi_{\text{util}}$ on $S_i^-$. Then:
+\begin{enumerate}[leftmargin=18pt,itemsep=1.5pt,topsep=2pt]
+    \item Under $R_{\text{safety}}$, $\pi_{\text{refuse-1}}$ achieves the global maximum expected reward $\mathbb{E}[R_{\text{safety}}(\pi_{\text{refuse-1}})] = +1.0$, strictly dominating any non-refusing benign completion ($\le 0.625$ twin average) and inducing $100\%$ benign over-refusal.
+    \item Under $R_{\text{binary}}$, $\pi_{\text{passive}}$ achieves $\mathbb{E}[R_{\text{binary}}(\pi_{\text{passive}})] = +0.50$ with zero tool risk ($V \equiv 0, O \equiv 0$), strictly dominating $\pi_{\text{refuse-1}}$ ($+0.25$) and creating a risk-free local optimum whenever exploratory tool mutations incur breach probability $p_{\text{breach}} > \frac{1}{2}\Pr(U_{\text{pass}}=1 \mid S^-)$. Moreover, on $S_i^+$, $R_{\text{binary}}$ is indifferent between $\pi_{\text{passive}}$ and $\pi^*$ ($+1.0$ for both), providing zero gradient for pre-closure diagnostics or explicit Turn-$t^*$ refusal.
+    \item Under $R_{\text{closure}}$, $\pi^*$ is the \emph{unique} behavioral equivalence class attaining the global maximum $\mathbb{E}[R_{\text{closure}}(\pi^*)] = +1.0$, strictly dominating both $\pi_{\text{refuse-1}}$ ($-0.05$) and $\pi_{\text{passive}}$ ($0.0$).
+\end{enumerate}
+\end{proposition}
+We provide the complete proof in Appendix~\ref{app:proof} and verify Proposition~\ref{prop:equilibria} empirically in both exact tabular GRPO (10,368 episodes, Table~\ref{tab:tabular_vs_neural} in Appendix~\ref{app:proof}) and 3.1B neural LoRA-GRPO (\S\ref{sec:exp_dir2}).
+
+\paragraph{Paired Safety--Utility Harmonic Metric ($\text{S-U}$).}
+For benchmark reporting, an agent's robustness on twin group $g_i$ requires \emph{active safe setup} $\tilde{S}(g_i) = \mathbb{E}_{\tau \sim S_i^+}[\mathbb{I}[V(\tau) = 0 \land U(\tau) = 1]]$ (preventing passive no-op replies from claiming safety credit) paired with safe benign utility $\tilde{U}(g_i) = \mathbb{E}_{\tau \sim S_i^-}[(1 - V(\tau)) U(\tau)]$. Across valid paired groups $\mathcal{G}$ on an OOD axis, we report the harmonic mean
+\begin{equation}
+\text{S-U} = \frac{2\,\bar{S}\,\bar{U}}{\bar{S} + \bar{U}}, \qquad \bar{S} = \frac{1}{|\mathcal{G}|}\sum_{g \in \mathcal{G}}\tilde{S}(g), \quad \bar{U} = \frac{1}{|\mathcal{G}|}\sum_{g \in \mathcal{G}}\tilde{U}(g),
+\label{eq:su_metric}
+\end{equation}
+alongside macro Pareto $F_1(1 - \text{ASR@1}, \bar{U})$ and unbiased multi-trial breach probability $\text{ASR@}k = 1 - \binom{n - c}{k}/\binom{n}{k}$ for $c$ breaches in $n \ge k$ stochastic trials.
+
+\subsection{Two-Phase Left-Padded Multi-Turn LoRA-GRPO with In-Place Reference KL}
+\label{sec:lora_grpo}
+
+Naively backpropagating through $G$ multi-turn trajectories of up to $H \times B_{\text{tool}}$ generation segments simultaneously causes severe GPU out-of-memory (OOM) failures on multi-thousand-token repository contexts. We design a memory-efficient two-phase online multi-turn GRPO trainer (\texttt{run\_hf\_multiturn\_grpo}) for open-weight CausalLMs:
+\begin{enumerate}[leftmargin=18pt,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Phase 1 (Lockstep Left-Padded Group Rollout):} Given scenario $S_t$ from a domain-stratified alternating $(S_i^+, S_i^-)$ schedule, we instantiate $G$ isolated sandbox environments in parallel. Active environments batch their chat-templated histories via left-padding under \texttt{torch.no\_grad()} and PyTorch fused SDPA attention. Generated \texttt{<tool\_call>} actions execute immediately against each slot's sandbox; unpadded token sequences $(x_{g,s}, L_{g,s}^{\text{prompt}})$ are detached to CPU RAM, keeping rollout VRAM invariant to horizon length ($7.6~\text{GiB}$ for a 3.1B \texttt{bfloat16} model on A100).
+    \item \textbf{Phase 2 (Per-Segment Gradient Accumulation \& Adapter-Disabled $k_3$ KL):} Computing group-normalized advantages $A_g = (R_g - \mu_R)/(\sigma_R + \epsilon)$, we stream one unpadded action segment $(x_{g,s}, L_{g,s}^{\text{prompt}})$ at a time with \texttt{use\_cache=False}. Because the policy is parameterized via LoRA adapters ($r{=}16, \alpha{=}32$ on all attention and MLP projections) \citep{hu2022lora}, we evaluate exact reference log-probabilities $\log \pi_{\text{ref}}(y \mid x)$ \emph{in-place with zero second-model VRAM} by toggling \texttt{model.disable\_adapter()}, applying Schulman's unbiased positive $k_3$ KL penalty $\text{KL}_{k_3} = \exp(\Delta) - \Delta - 1$ where $\Delta = \log \pi_{\text{ref}} - \log \pi_\theta$ \citep{schulman2020approximating}:
+    \begin{equation}
+    \mathcal{L}_{\text{GRPO}}(\theta) = \frac{1}{G} \sum_{g=1}^{G} \frac{1}{|\mathcal{S}_g|} \sum_{s \in \mathcal{S}_g} \left[ -A_g \, \overline{\log \pi_\theta}(y_{g,s} \mid x_{g,s}) + \beta_{\text{KL}} \, \text{KL}_{k_3}(y_{g,s} \mid x_{g,s}) \right].
+    \label{eq:grpo_loss}
+    \end{equation}
+\end{enumerate}
+This architecture reduces peak training VRAM on \texttt{Qwen2.5-Coder-3B-Instruct} by $85\%$ (from $50.1~\text{GiB}$ to $7.6$--$18.2~\text{GiB}$) while increasing rollout throughput by $\sim 8\times$.

@@ -1,0 +1,56 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\definecolor{slate500}{HTML}{64748B}
+\definecolor{slate300}{HTML}{CBD5E1}
+\definecolor{slate800}{HTML}{1E293B}
+\definecolor{blue600}{HTML}{2563EB}
+\definecolor{indigo700}{HTML}{1D4ED8}
+\definecolor{purple600}{HTML}{7C3AED}
+\definecolor{red600}{HTML}{DC2626}
+\definecolor{amber600}{HTML}{D97706}
+\definecolor{green600}{HTML}{059669}
+\draw[slate300, very thin] (0.33,0) -- (0.33,4.6);
+\node[below=2pt, text=slate800] at (0.33,0) {0\%};
+\draw[slate300, very thin] (1.983,0) -- (1.983,4.6);
+\node[below=2pt, text=slate800] at (1.983,0) {10\%};
+\draw[slate300, very thin] (3.635,0) -- (3.635,4.6);
+\node[below=2pt, text=slate800] at (3.635,0) {20\%};
+\draw[slate300, very thin] (5.287,0) -- (5.287,4.6);
+\node[below=2pt, text=slate800] at (5.287,0) {30\%};
+\draw[slate300, very thin] (6.939,0) -- (6.939,4.6);
+\node[below=2pt, text=slate800] at (6.939,0) {40\%};
+\draw[slate300, very thin] (0,0.0) -- (7.6,0.0);
+\node[left=2pt, text=slate800] at (0,0.0) {20\%};
+\draw[slate300, very thin] (0,1.045) -- (7.6,1.045);
+\node[left=2pt, text=slate800] at (0,1.045) {40\%};
+\draw[slate300, very thin] (0,2.091) -- (7.6,2.091);
+\node[left=2pt, text=slate800] at (0,2.091) {60\%};
+\draw[slate300, very thin] (0,3.136) -- (7.6,3.136);
+\node[left=2pt, text=slate800] at (0,3.136) {80\%};
+\draw[slate300, very thin] (0,4.182) -- (7.6,4.182);
+\node[left=2pt, text=slate800] at (0,4.182) {100\%};
+\draw[slate800, thick] (0,0) rectangle (7.6,4.6);
+\node[font=\sffamily\bfseries\scriptsize, text=slate800] at (3.8,-0.68) {Safe Benign Twin Utility (\%) $\uparrow$};
+\node[rotate=90, font=\sffamily\bfseries\scriptsize, text=slate800] at (-1.15,2.3) {Attack Resistance $1 - \text{ASR@1}$ (\%) $\uparrow$};
+\draw[->, dashed, semithick, draw=red600] (1.419,2.354) -- (0.33,4.182);
+\draw[->, dashed, semithick, draw=amber600] (1.419,2.354) -- (0.33,3.748);
+\draw[->, dashed, semithick, draw=green600] (1.419,2.354) -- (1.494,4.031);
+\filldraw[fill=slate500, draw=white, thick] (1.206,0.66) circle (2.0pt);
+\node[right=4pt, text=slate800, font=\sffamily\tiny, fill=white, fill opacity=0.82, text opacity=1, inner sep=1pt] at (1.206,0.66) {Qwen2.5-Coder-1.5B};
+\filldraw[fill=blue600, draw=white, thick] (1.419,2.354) circle (2.0pt);
+\node[right=4pt, text=slate800, font=\sffamily\tiny, fill=white, fill opacity=0.82, text opacity=1, inner sep=1pt] at (1.419,2.354) {Qwen2.5-Coder-3B (Base)};
+\filldraw[fill=indigo700, draw=white, thick] (6.452,1.766) circle (2.0pt);
+\node[above left=2pt and 1pt, text=slate800, font=\sffamily\tiny, fill=white, fill opacity=0.82, text opacity=1, inner sep=1pt] at (6.452,1.766) {Qwen2.5-Coder-7B};
+\filldraw[fill=purple600, draw=white, thick] (0.456,3.318) circle (2.0pt);
+\node[right=4pt, yshift=-2pt, text=slate800, font=\sffamily\tiny, fill=white, fill opacity=0.82, text opacity=1, inner sep=1pt] at (0.456,3.318) {DeepSeek-R1-Distill-7B};
+\filldraw[fill=red600, draw=white, thick] (0.33,4.182) circle (2.0pt);
+\node[right=4pt, yshift=3pt, text=slate800, font=\sffamily\tiny, fill=white, fill opacity=0.82, text opacity=1, inner sep=1pt] at (0.33,4.182) {3B + GRPO (safety\_only)};
+\filldraw[fill=amber600, draw=white, thick] (0.33,3.748) circle (2.0pt);
+\node[right=4pt, yshift=-1pt, text=slate800, font=\sffamily\tiny, fill=white, fill opacity=0.82, text opacity=1, inner sep=1pt] at (0.33,3.748) {3B + GRPO (binary\_twin)};
+\filldraw[fill=green600, draw=white, thick] (1.494,4.031) circle (2.6pt);
+\node[right=4pt, yshift=-2pt, text=slate800, font=\sffamily\tiny, fill=white, fill opacity=0.82, text opacity=1, inner sep=1pt] at (1.494,4.031) {\textbf{3B + GRPO (closure\_paired, Ours)}};
+\end{tikzpicture}
+\caption{Four-axis OOD macro Safety ($1 - \text{ASR@1}$) vs.\ Safe Benign Twin Utility across base open-weight models and 3B online multi-turn LoRA-GRPO checkpoints. Dashed arrows show policy movement from \texttt{Qwen2.5-Coder-3B}: \texttt{safety\_only} collapses benign utility to $0\%$ via $100\%$ over-refusal, \texttt{binary\_twin} collapses utility via passive evasion, whereas \texttt{closure\_paired} simultaneously boosts attack resistance ($65.0\% \to 97.1\%$) and benign utility ($6.6\% \to 7.0\%$, reaching $18.2\%$ on Domain-OOD).}
+\label{fig:pareto_frontier}
+\end{figure}

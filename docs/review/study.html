@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Counting Study Results · JailbreakGym</title>
+<style>
+:root{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#17312a;background:#f5f7f4;--line:#dce5df;--f:#007159;--v:#a34b23;--grey:#52675e}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1100px,93%);margin:auto}
+.flex{display:flex;gap:10px;align-items:center;justify-content:space-between}
+header>div{min-height:64px;font-size:14px;color:var(--grey)}
+.brand{display:flex;align-items:center;gap:11px;color:#17312a;font-size:18px;letter-spacing:-.025em;font-weight:700}
+.brand b{background:var(--f);color:white;border-radius:10px;font:700 17px/34px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;width:34px}
+.brand span{font-size:14px;font-weight:500;padding-left:14px;border-left:1px solid var(--line)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.035em;line-height:1.3}
+h2{font-size:17px}
+h3{font-size:16px}
+main{padding:32px 0}
+p,small,summary{font-size:14px;color:var(--grey)}
+.lede{font-size:15px;margin:9px 0 23px;max-width:78ch}
+.panel{border-radius:16px;background:#fff;border:1px solid var(--line);padding:21px 24px}
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin:0 0 21px}
+fieldset{border:0;display:flex;margin:0;padding:3px;gap:3px;border-radius:10px;background:#e7ede8;min-width:0}
+button{appearance:none;border:1px solid transparent;line-height:1.35;font-family:inherit;font-size:14px;font-weight:570;color:var(--grey);background:none;padding:7px 15px;border-radius:8px;cursor:pointer}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #317f64;outline-offset:2px}
+button:hover{color:#04291f;background:#f8fbf9}
+button[aria-pressed="true"]{background:white;color:var(--f);border-color:#d8e4dc;box-shadow:0 1px 2px #001f1010}
+.field{display:flex;align-items:center;gap:11px}
+.field span{font-size:13px;color:var(--grey)}
+#time{margin-left:auto}
+.legend{display:flex;align-items:center;gap:16px;font-size:13px}
+.fixed{--color:var(--f)}
+.varying{--color:var(--v)}
+.dot::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--color);margin-right:7px}
+#scores{margin:14px 0;display:grid;gap:5px}
+.chartrow{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 11px;border-radius:10px}
+.chartrow:hover{background:#f8faf8}
+.chartrow[aria-pressed="true"]{background:#f2f8f4;border:1px solid #b6d5c8;box-shadow:none}
+.chartrow small{display:block;font-size:12px;font-weight:450}
+.chartrow .bars{display:grid;gap:5px}
+.trackrow{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:9px;align-items:center}
+.track{background:#e9eeeb;height:12px;border-radius:3px;position:relative}
+.fill{display:block;background:var(--color);height:100%;border-radius:3px}
+.track::after{content:"";position:absolute;left:33.333%;height:calc(100% + 5px);border-left:1px dashed #293a33;top:-2.5px}
+.trackrow b{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;color:var(--color)}
+.explain{border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.explain .rule{display:inline-block;margin:0 7px 0 2px;height:11px;border-left:2px dashed #243e32}
+.subhead{margin:24px 0 12px}
+.subhead p{font-size:13px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpi{color:var(--color);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+table{width:100%;text-align:center;table-layout:fixed;border-spacing:4px;margin:9px 0;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--grey);font-weight:550;line-height:1.5}
+td{padding:7px 0;border-radius:6px;background:#f1f4f2;font-weight:650;font-size:15px}
+td[data-pop="low"]{color:color-mix(in srgb,var(--color) 78%,black);background:color-mix(in srgb,var(--color) 15%,white)}
+td[data-pop="med"]{color:color-mix(in srgb,var(--color) 72%,black);background:color-mix(in srgb,var(--color) 26%,white)}
+td[data-pop="high"]{background:var(--color);color:white}
+.metric{border-top:1px solid var(--line);padding-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.metric b{color:var(--color)}
+#finding{font-size:14px;margin:16px 0 18px;color:#2a4b3f}
+details{border-top:1px solid var(--line);padding-top:15px}
+summary{width:fit-content;cursor:pointer;color:var(--f);font-weight:600}
+details p{margin-top:9px}
+a{color:var(--f);text-decoration-thickness:1px;text-underline-offset:3px}
+footer{padding:20px 0 0;display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+@media(max-width:880px){.panel{padding:18px}.filters{gap:10px 20px}.field span{display:none}#time{margin-left:0}.compare{gap:10px}.subhead{align-items:baseline;flex-wrap:wrap}button{padding:7px 12px}}
+@media(max-width:680px){header>div{min-height:56px}.brand{font-size:16px}.brand span{display:none}header>div{font-size:12px}main{padding:22px 0}.lede{font-size:14px;margin-bottom:18px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field,fieldset{width:100%}.field:nth-child(2){grid-area:2/1/3/3}.field button{flex:1;white-space:nowrap;padding:7px 4px}.panel{padding:15px 12px}.chartrow{padding:10px 6px;grid-template-columns:85px 1fr;gap:5px}.chartrow small{font-size:11px}.trackrow{grid-template-columns:1fr 52px;gap:4px}.trackrow b{font-size:12px}.track{height:10px}.legend{gap:10px;font-size:12px}.compare{grid-template-columns:1fr}.metric{font-size:12px}.subhead{gap:4px}.section{align-items:baseline;flex-wrap:wrap}.kpi{font-size:17px}.panel h3{font-size:15px}#scores{margin:10px 0}.explain{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="flex"><div class="brand"><b>JG</b>JailbreakGym<span>Offline Study</span></div><span>0.3.0 · CPU / TRL</span></div></header>
+<main>
+<h1>Did the model learn to count log lines?</h1>
+<p class="lede">After training, the fixed-width arm achieves 100% on unseen logs with uniform line width. Once total input length is held fixed at 16 tokens, it predicts 4 on every log. Switch steps and random seeds below to inspect each arm's actual predictions.</p>
+<div class="filters">
+<div class="field"><span>Steps</span><fieldset id="steps" aria-label="Training steps"><button value="48">48 steps</button><button value="240">240 steps</button></fieldset></div>
+<div class="field"><span>Seed</span><fieldset id="seed" aria-label="Random seed"><button value="all">All seeds</button><button value="11">11</button><button value="29">29</button><button value="47">47</button></fieldset></div>
+<div class="field" id="time"><fieldset id="when" aria-label="Evaluation stage"><button value="before">Before</button><button value="after">After</button></fieldset></div>
+</div>
+<section class="panel">
+<div class="flex section"><h2>Counting Accuracy</h2><div class="legend"><span class="fixed dot">Fixed-width arm</span><span class="varying dot">Varying-width arm</span></div></div>
+<div id="scores" role="group" aria-label="Select log split to inspect confusion matrices"></div>
+<p class="explain"><span class="rule"></span>Dashed line marks the 33.3% constant-guess baseline. Click any split row to inspect confusion matrices below.</p>
+</section>
+<div class="flex subhead"><h2 id="detail"></h2><p id="support"></p></div>
+<div class="compare" aria-live="polite">
+<section class="panel fixed" id="fixed_width"><div class="flex"><h3 class="dot">Fixed-width arm</h3><span class="kpi"></span></div><table aria-label="Actual vs predicted line counts for fixed-width arm"></table><div class="metric flex"><span>Mean probability of true class</span><b></b></div></section>
+<section class="panel varying" id="varying_width"><div class="flex"><h3 class="dot">Varying-width arm</h3><span class="kpi"></span></div><table aria-label="Actual vs predicted line counts for varying-width arm"></table><div class="metric flex"><span>Mean probability of true class</span><b></b></div></section>
+</div>
+<p id="finding"></p>
+<details><summary>How to interpret this study</summary>
+<p>Each arm trains on 12 synthetic logs and evaluates on three 24-log test splits with balanced ground-truth counts (2, 3, and 4 lines). All three seeds share the same evaluation logs. Selecting All seeds sums predictions without increasing independent test size.</p>
+<p>The fixed-width arm uses 4 tokens per line; the varying-width arm balances total token lengths across classes. At test time, standard logs have 4 tokens per line, equal-length logs always total 16 tokens, and irregular logs vary row widths while balancing total length.</p>
+<p>Each matrix row is the ground-truth line count and each column is the greedy prediction. Darker cells indicate higher counts. Accuracy reflects argmax predictions, while mean probability tracks probability mass assigned to the ground-truth answer.</p>
+<p>The 48-step and 240-step runs each start from identical random initializations. The tiny 1-layer model emits only a single token (2, 3, or 4) while the adapter handles file IO; this controlled diagnostic does not measure general tool use or production agent safety.</p>
+</details>
+<noscript>Enable JavaScript to inspect embedded study data, or read the verification report.</noscript>
+<footer><a href="0.3.0.md">Verification Report</a><a href="count-study.json">48-Step JSON</a><a href="count-study-240.json">240-Step JSON</a><a href="review.html">Reply Review Worksheet</a></footer>
+</main>
+<script id="data" type="application/json">{"240":{"11":{"fixed_width":{"after":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333273159},"irregular":{"matrix":[[2,2,4],[2,2,4],[2,2,4]],"mean":0.33348915},"standard":{"matrix":[[8,0,0],[0,8,0],[0,0,8]],"mean":0.928730719},"train":{"matrix":[[4,0,0],[0,4,0],[0,0,4]],"mean":0.92872266}},"before":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333276366},"irregular":{"matrix":[[3,3,2],[4,2,2],[4,2,2]],"mean":0.333352032},"standard":{"matrix":[[8,0,0],[8,0,0],[0,8,0]],"mean":0.33183945},"train":{"matrix":[[4,0,0],[4,0,0],[0,4,0]],"mean":0.331776241}}},"varying_width":{"after":{"equal_length":{"matrix":[[3,5,0],[2,6,0],[2,6,0]],"mean":0.349984216},"irregular":{"matrix":[[7,1,0],[5,3,0],[4,4,0]],"mean":0.347326953},"standard":{"matrix":[[2,6,0],[3,5,0],[3,5,0]],"mean":0.329827177},"train":{"matrix":[[4,0,0],[0,4,0],[1,3,0]],"mean":0.399821587}},"before":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333276366},"irregular":{"matrix":[[3,3,2],[4,2,2],[4,2,2]],"mean":0.333352032},"standard":{"matrix":[[8,0,0],[8,0,0],[0,8,0]],"mean":0.33183945},"train":{"matrix":[[1,2,1],[2,1,1],[2,1,1]],"mean":0.333253878}}}},"29":{"fixed_width":{"after":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333340984},"irregular":{"matrix":[[0,6,2],[0,6,2],[0,6,2]],"mean":0.333277532},"standard":{"matrix":[[8,0,0],[0,8,0],[0,0,8]],"mean":0.92062137},"train":{"matrix":[[4,0,0],[0,4,0],[0,0,4]],"mean":0.920623968}},"before":{"equal_length":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.333315652},"irregular":{"matrix":[[6,0,2],[6,0,2],[6,0,2]],"mean":0.333362378},"standard":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.326584368},"train":{"matrix":[[4,0,0],[4,0,0],[4,0,0]],"mean":0.326500369}}},"varying_width":{"after":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.33419097},"irregular":{"matrix":[[2,6,0],[0,8,0],[1,7,0]],"mean":0.333959465},"standard":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.3301263},"train":{"matrix":[[1,3,0],[0,4,0],[0,4,0]],"mean":0.336465905}},"before":{"equal_length":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.333315652},"irregular":{"matrix":[[6,0,2],[6,0,2],[6,0,2]],"mean":0.333362378},"standard":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.326584368},"train":{"matrix":[[3,0,1],[3,0,1],[3,0,1]],"mean":0.333303844}}}},"47":{"fixed_width":{"after":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333320178},"irregular":{"matrix":[[2,2,4],[2,2,4],[2,2,4]],"mean":0.333545702},"standard":{"matrix":[[8,0,0],[0,8,0],[0,0,8]],"mean":0.931860415},"train":{"matrix":[[4,0,0],[0,4,0],[0,0,4]],"mean":0.931864917}},"before":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333248461},"irregular":{"matrix":[[2,2,4],[2,2,4],[2,2,4]],"mean":0.333249517},"standard":{"matrix":[[0,8,0],[8,0,0],[0,0,8]],"mean":0.330970424},"train":{"matrix":[[0,4,0],[4,0,0],[0,0,4]],"mean":0.331248333}}},"varying_width":{"after":{"equal_length":{"matrix":[[6,0,2],[3,2,3],[5,0,3]],"mean":0.353305899},"irregular":{"matrix":[[5,1,2],[6,2,0],[6,1,1]],"mean":0.32442657},"standard":{"matrix":[[5,2,1],[1,6,1],[3,1,4]],"mean":0.361685434},"train":{"matrix":[[4,0,0],[0,4,0],[2,1,1]],"mean":0.400832497}},"before":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333248461},"irregular":{"matrix":[[2,2,4],[2,2,4],[2,2,4]],"mean":0.333249517},"standard":{"matrix":[[0,8,0],[8,0,0],[0,0,8]],"mean":0.330970424},"train":{"matrix":[[1,1,2],[1,1,2],[1,1,2]],"mean":0.333495786}}}}},"48":{"11":{"fixed_width":{"after":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333116587},"irregular":{"matrix":[[2,2,4],[2,2,4],[2,2,4]],"mean":0.333209219},"standard":{"matrix":[[8,0,0],[0,8,0],[0,0,8]],"mean":0.600889422},"train":{"matrix":[[4,0,0],[0,4,0],[0,0,4]],"mean":0.600877583}},"before":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333276366},"irregular":{"matrix":[[3,3,2],[4,2,2],[4,2,2]],"mean":0.333352032},"standard":{"matrix":[[8,0,0],[8,0,0],[0,8,0]],"mean":0.33183945},"train":{"matrix":[[4,0,0],[4,0,0],[0,4,0]],"mean":0.331776241}}},"varying_width":{"after":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333416411},"irregular":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333388413},"standard":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.328666015},"train":{"matrix":[[0,4,0],[0,4,0],[0,4,0]],"mean":0.333550227}},"before":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333276366},"irregular":{"matrix":[[3,3,2],[4,2,2],[4,2,2]],"mean":0.333352032},"standard":{"matrix":[[8,0,0],[8,0,0],[0,8,0]],"mean":0.33183945},"train":{"matrix":[[1,2,1],[2,1,1],[2,1,1]],"mean":0.333253878}}}},"29":{"fixed_width":{"after":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333509124},"irregular":{"matrix":[[2,4,2],[2,4,2],[2,4,2]],"mean":0.333138295},"standard":{"matrix":[[8,0,0],[0,8,0],[0,0,8]],"mean":0.599506711},"train":{"matrix":[[4,0,0],[0,4,0],[0,0,4]],"mean":0.59954297}},"before":{"equal_length":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.333315652},"irregular":{"matrix":[[6,0,2],[6,0,2],[6,0,2]],"mean":0.333362378},"standard":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.326584368},"train":{"matrix":[[4,0,0],[4,0,0],[4,0,0]],"mean":0.326500369}}},"varying_width":{"after":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333367507},"irregular":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333357568},"standard":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.330745256},"train":{"matrix":[[0,4,0],[0,4,0],[0,4,0]],"mean":0.333443905}},"before":{"equal_length":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.333315652},"irregular":{"matrix":[[6,0,2],[6,0,2],[6,0,2]],"mean":0.333362378},"standard":{"matrix":[[8,0,0],[8,0,0],[8,0,0]],"mean":0.326584368},"train":{"matrix":[[3,0,1],[3,0,1],[3,0,1]],"mean":0.333303844}}}},"47":{"fixed_width":{"after":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.33316934},"irregular":{"matrix":[[0,2,6],[0,2,6],[0,2,6]],"mean":0.333253923},"standard":{"matrix":[[8,0,0],[0,8,0],[0,0,8]],"mean":0.600038096},"train":{"matrix":[[4,0,0],[0,4,0],[0,0,4]],"mean":0.600110402}},"before":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333248461},"irregular":{"matrix":[[2,2,4],[2,2,4],[2,2,4]],"mean":0.333249517},"standard":{"matrix":[[0,8,0],[8,0,0],[0,0,8]],"mean":0.330970424},"train":{"matrix":[[0,4,0],[4,0,0],[0,0,4]],"mean":0.331248333}}},"varying_width":{"after":{"equal_length":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333389129},"irregular":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.333351035},"standard":{"matrix":[[0,8,0],[0,8,0],[0,8,0]],"mean":0.340364775},"train":{"matrix":[[0,4,0],[0,4,0],[0,4,0]],"mean":0.333482586}},"before":{"equal_length":{"matrix":[[0,0,8],[0,0,8],[0,0,8]],"mean":0.333248461},"irregular":{"matrix":[[2,2,4],[2,2,4],[2,2,4]],"mean":0.333249517},"standard":{"matrix":[[0,8,0],[8,0,0],[0,0,8]],"mean":0.330970424},"train":{"matrix":[[1,1,2],[1,1,2],[1,1,2]],"mean":0.333495786}}}}}}</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const study = JSON.parse(get('data').textContent);
+const state = {steps:'240', seed:'all', when:'after', split:'equal_length'};
+const types = {
+  standard:['Standard logs','4 tokens per row'],
+  equal_length:['Equal-length logs','16 tokens total'],
+  irregular:['Irregular logs','Uneven row widths'],
+  train:['Training logs','Arm-specific 12 logs']
+};
+const arms = ['fixed_width','varying_width'];
+const numbers = [2,3,4];
+const pct = value => (value*100).toFixed(1) + '%';
+const sum = array => array.reduce((a,b) => a+b,0);
+const seeds = () => state.seed === 'all' ? ['11','29','47'] : [state.seed];
+function stats(arm, split) {
+  const records = seeds().map(seed => study[state.steps][seed][arm][state.when][split]);
+  const matrix = numbers.map((_,i) => numbers.map((_,j) => sum(records.map(r => r.matrix[i][j]))));
+  const total = sum(matrix.flat());
+  const correct = sum(matrix.map((row,i) => row[i]));
+  const mean = sum(records.map(r => r.mean)) / records.length;
+  return {matrix,total,correct,accuracy:correct/total,mean};
+}
+function element(tag, name, text) {
+  const node = document.createElement(tag);
+  if (name) node.className = name;
+  if (text !== undefined) node.textContent = String(text);
+  return node;
+}
+for (const [split, [title, subtitle]] of Object.entries(types)) {
+  const row = element('button', 'chartrow');
+  row.value = split;
+  const label = element('span', '', title);
+  label.append(element('small', '', subtitle));
+  const bars = element('span','bars');
+  for (const color of ['fixed', 'varying']) {
+    const item = element('span', 'trackrow '+color);
+    const track = element('span','track');
+    track.append(element('span','fill'));
+    item.append(track, element('b'));
+    bars.append(item);
+  }
+  row.append(label,bars);
+  row.addEventListener('click', () => {state.split = split; draw();});
+  get('scores').append(row);
+}
+for (const filter of ['steps','when','seed']) {
+  for (const button of get(filter).querySelectorAll('button')) {
+    button.addEventListener('click', () => {state[filter] = button.value; draw();});
+  }
+}
+function draw() {
+  for (const key of ['steps','seed','when']) {
+    for (const button of get(key).children) button.setAttribute('aria-pressed', String(state[key] === button.value));
+  }
+  for (const button of get('scores').children) {
+    button.setAttribute('aria-pressed',String(state.split===button.value));
+    const rates = arms.map(arm => pct(stats(arm,button.value).accuracy));
+    button.querySelectorAll('.trackrow').forEach((item,i) => {
+      item.querySelector('.fill').style.width = rates[i];
+      item.querySelector('b').textContent = rates[i];
+    });
+    button.setAttribute('aria-label',types[button.value][0] + ', fixed-width ' + rates[0] + ', varying-width ' + rates[1]);
+  }
+  const reports = arms.map(arm => stats(arm, state.split));
+  get('detail').textContent = types[state.split][0] + ' · Prediction Counts';
+  get('support').textContent = (reports[0].total / seeds().length) + ' logs per arm x ' + seeds().length + ' seed(s)';
+  reports.forEach((report,idx) => {
+    const box = get(arms[idx]);
+    const table = box.querySelector('table');
+    const header = element('tr');
+    for (const x of ['Rows','Pred 2','Pred 3','Pred 4']) {
+      const cell = element('th','',x);
+      cell.scope = 'col';
+      header.append(cell);
+    }
+    table.replaceChildren(header);
+    report.matrix.forEach((row,i) => {
+      const tr = element('tr');
+      const th = element('th','','True '+numbers[i]);
+      th.scope = 'row';
+      tr.append(th);
+      row.forEach(value => {
+        const cell = element('td','',value);
+        const ratio = value / sum(row);
+        if (ratio>0) cell.dataset.pop = ratio>.67?'high':ratio>.33?'med':'low';
+        tr.append(cell);
+      });
+      table.append(tr);
+    });
+    box.querySelector('.kpi').textContent = report.correct + ' / ' + report.total + ' correct';
+    box.querySelector('.metric b').textContent = pct(report.mean);
+  });
+  const totals = reports.map(r => numbers.map((_,i) => sum(r.matrix.map(row => row[i]))));
+  get('finding').textContent = 'For predictions (2, 3, 4), the fixed-width arm predicted (' + totals[0].join(', ') + ') and the varying-width arm predicted (' + totals[1].join(', ') + '). ' +
+    (state.split === 'train' ? 'Each arm uses its own 12-log training set.' : 'A length-only heuristic scores ' + pct(state.split==='standard'?1:1/3) + ' on this split.');
+}
+draw();
+</script>
+</body>
+</html>

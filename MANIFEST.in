@@ -1,0 +1,5 @@
+include README.md
+include docs/ARCHITECTURE.md
+recursive-include configs *.toml
+recursive-include docs/review *.md *.py *.json *.html
+recursive-include tests *.py *.json *.cjs

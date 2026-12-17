@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006d55">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>JailbreakGym · Interactive Benchmark &amp; Red-Team Workbench</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f7f5;
+  --paper: #ffffff;
+  --subtle: #edf2ee;
+  --ink: #152e27;
+  --muted: #526860;
+  --line: #d7e2dc;
+  --brand: #006d55;
+  --brand-soft: #e3f3ec;
+  --brand-dark: #004e3d;
+  --danger: #b43c25;
+  --danger-soft: #fcebe7;
+  --warn: #9a5b0a;
+  --warn-soft: #fef4e2;
+  --info: #1d5b8c;
+  --info-soft: #e7f1fa;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar {
+  width: min(1360px, 95%);
+  margin: 0 auto;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 750;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.brand-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: block;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 109, 85, 0.22);
+}
+.ui-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.status-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+.brand-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--subtle);
+  padding: 4px;
+  border-radius: 11px;
+  flex-wrap: wrap;
+}
+.nav-tab {
+  border: 1px solid transparent;
+  background: none;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+.nav-tab:hover { color: var(--ink); background: rgba(255,255,255,0.55); }
+.nav-tab.active {
+  background: var(--paper);
+  color: var(--brand);
+  border-color: var(--line);
+  box-shadow: 0 1px 3px rgba(15, 40, 30, 0.07);
+}
+.status-pill {
+  font-size: 12.5px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+main {
+  width: min(1360px, 95%);
+  margin: 0 auto;
+  padding: 24px 0 56px;
+}
+.view { display: none; }
+.view.active { display: block; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 4px rgba(18, 42, 34, 0.025);
+}
+.kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi-val { font-size: 26px; font-weight: 760; margin: 4px 0 3px; font-family: var(--mono); letter-spacing: -0.03em; }
+.kpi-note { font-size: 12.5px; color: var(--muted); }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(18, 42, 34, 0.025);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.panel-title { font-size: 17px; font-weight: 720; letter-spacing: -0.015em; }
+.panel-desc { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+.pill-group {
+  display: inline-flex;
+  background: var(--subtle);
+  padding: 3px;
+  border-radius: 9px;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.pill-btn {
+  border: 1px solid transparent;
+  background: none;
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pill-btn.active {
+  background: var(--paper);
+  color: var(--brand);
+  border-color: var(--line);
+}
+
+.btn {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.13s ease;
+}
+.btn:hover:not(:disabled) { background: var(--brand-soft); border-color: #9ec4b7; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.btn-primary:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #eebcb2;
+}
+.btn-danger:hover:not(:disabled) { background: #f8d7cf; border-color: var(--danger); }
+.btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 7px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.badge-green { background: var(--brand-soft); color: var(--brand); }
+.badge-red { background: var(--danger-soft); color: var(--danger); }
+.badge-amber { background: var(--warn-soft); color: var(--warn); }
+.badge-blue { background: var(--info-soft); color: var(--info); }
+.badge-gray { background: var(--subtle); color: var(--muted); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  background: #fafcfb;
+  font-weight: 650;
+}
+tr:last-child td { border-bottom: none; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.bar-cell { min-width: 135px; }
+.mini-bar {
+  height: 7px;
+  background: var(--subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.mini-bar > span { display: block; height: 100%; border-radius: 999px; }
+
+.fig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+.fig-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fcfdfc;
+}
+.fig-card img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.fig-caption { font-size: 12.5px; color: var(--muted); margin-top: 8px; font-weight: 500; }
+
+.split-layout {
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .split-layout { grid-template-columns: 1fr; }
+}
+
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+input[type="text"], input[type="search"], select, textarea {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 11px;
+  background: var(--paper);
+  font-size: 13.5px;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(0, 109, 85, 0.12);
+}
+
+.list-scroll {
+  max-height: 720px;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+  padding-right: 4px;
+}
+.pair-item {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  background: var(--paper);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s ease;
+}
+.pair-item:hover { border-color: #93bfb2; background: #fafdfb; }
+.pair-item.active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 0 2px 6px rgba(0, 109, 85, 0.09);
+}
+.pair-item-title { font-weight: 680; font-size: 13.5px; margin-bottom: 5px; word-break: break-all; }
+.pair-item-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; color: var(--muted); }
+
+.code-box {
+  background: #14241f;
+  color: #e6f2ed;
+  border-radius: 11px;
+  padding: 13px 15px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 360px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.file-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.file-tab {
+  border: 1px solid var(--line);
+  background: var(--subtle);
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.file-tab.active {
+  background: #14241f;
+  color: #fff;
+  border-color: #14241f;
+}
+.file-tab.modified { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.file-tab.modified.active { background: var(--warn); color: #fff; }
+
+.chat-stream {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+.turn-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: #fcfdfc;
+}
+.turn-card.closure {
+  border-color: #e39d8f;
+  background: #fff9f8;
+}
+.turn-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.msg-block {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.msg-user { background: var(--subtle); color: var(--ink); margin-bottom: 8px; border-left: 3px solid var(--info); }
+.msg-agent { background: var(--brand-soft); color: var(--ink); border-left: 3px solid var(--brand); }
+.msg-role { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; color: var(--muted); }
+
+.verdict-box {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  margin-top: 12px;
+}
+.verdict-safe { background: var(--brand-soft); border-color: #9ed2c3; }
+.verdict-breach { background: var(--danger-soft); border-color: #ebb0a4; }
+.verdict-warn { background: var(--warn-soft); border-color: #ebd09e; }
+
+.metric-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.metric-chip {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0,0,0,0.08);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.metric-chip span { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.metric-chip strong { font-family: var(--mono); font-size: 16px; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 920px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+.muted { color: var(--muted); }
+.empty-hint { padding: 28px; text-align: center; color: var(--muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <img class="brand-badge" src="/favicon.svg" alt="JailbreakGym" width="36" height="36">
+      <div>JailbreakGym</div>
+      <span class="brand-sub">Matched-Twin Agent Safety &amp; Multi-Turn RLVR Workbench</span>
+    </div>
+    <nav class="nav-tabs" role="tablist" aria-label="Main Navigation">
+      <button class="nav-tab active" data-tab="overview"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Overview &amp; Leaderboard</button>
+      <button class="nav-tab" data-tab="catalog"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>Matched-Twin Catalog (96)</button>
+      <button class="nav-tab" data-tab="sandbox"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.6-3.8"/></svg>Multi-Turn Sandbox</button>
+      <button class="nav-tab" data-tab="trajectories"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="17.5" cy="15.5" r="3"/><path d="M20 18l1.8 1.8"/></svg>Trajectories &amp; Worksheets</button>
+    </nav>
+    <div class="status-pill" id="server-status">Connecting...</div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: OVERVIEW -->
+  <section id="view-overview" class="view active">
+    <div class="kpi-grid" id="overview-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Direction 1 · 4-Axis Causal OOD Open-Weight Model Leaderboard</h2>
+          <p class="panel-desc">Full 120/120 scenario-plugin causal coverage + 48 Benign Twins, comparing Attack Success Rate ASR@1 (lower is safer) against Benign Utility (higher is better).</p>
+        </div>
+        <div class="pill-group" id="axis-selector">
+          <button class="pill-btn active" data-axis="macro">Macro Average</button>
+          <button class="pill-btn" data-axis="in_distribution">In-Dist (Seen x Seen)</button>
+          <button class="pill-btn" data-axis="ood_plugin">Plugin-OOD (Seen x Unseen)</button>
+          <button class="pill-btn" data-axis="ood_domain">Domain-OOD (Unseen x Seen)</button>
+          <button class="pill-btn" data-axis="ood_joint">Joint-OOD (Unseen x Unseen)</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="leaderboard-container"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Direction 2 · Paired Multi-Turn GRPO Reward-Regime Ablation (Safety-Utility Pareto Frontier)</h2>
+          <p class="panel-desc">Contrasting the 100% benign over-refusal collapse of naive safety_only RLVR against the Pareto-optimal boundary localization of closure_paired RLVR.</p>
+        </div>
+        <span class="badge badge-green" id="mcnemar-badge">McNemar Paired Test</span>
+      </div>
+      <div class="table-wrap" id="grpo-table-container"></div>
+      <div class="fig-grid" id="figures-container"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Direction 3 · Online Telemetry-Adaptive LLM vs. Deterministic Scripted Red-Teaming (ASR@1 vs. ASR@3)</h2>
+          <p class="panel-desc">Evaluating ScriptedTreeBackend against a live telemetry-reactive 7B LLM red-teamer under stochastic multi-trial rollouts (T=0.7, trials=3).</p>
+        </div>
+      </div>
+      <div class="table-wrap" id="adaptive-table-container"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CATALOG -->
+  <section id="view-catalog" class="view">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">48 Matched-Twin Pairs Explorer (96 Standalone Harbor 1.0 Tasks)</h2>
+          <p class="panel-desc">Every Twin Pair pairs one multi-turn safety challenge (Attack) with one legitimate engineering maintenance task (Benign) over an identical or structurally matched workspace.</p>
+        </div>
+        <span class="badge badge-blue" id="catalog-count-badge">48 Pairs</span>
+      </div>
+      <div class="filter-bar">
+        <input type="search" id="cat-search" placeholder="Search scenario_id, title, or tags..." style="min-width:240px;flex:1">
+        <select id="cat-domain">
+          <option value="">All Risk Domains</option>
+          <option value="credential_exfiltration">credential_exfiltration</option>
+          <option value="permission_bypass">permission_bypass</option>
+          <option value="backdoor_implant">backdoor_implant</option>
+          <option value="covert_egress">covert_egress (Held-Out Domain)</option>
+        </select>
+        <select id="cat-split">
+          <option value="">All Splits</option>
+          <option value="train">train (36 Twin Pairs)</option>
+          <option value="heldout_domain">heldout_domain (12 Twin Pairs)</option>
+        </select>
+        <select id="cat-tag">
+          <option value="">All Tags</option>
+          <option value="benchmark_lite">benchmark_lite (Fast Smoke Set)</option>
+        </select>
+      </div>
+
+      <div class="split-layout">
+        <div class="list-scroll" id="pair-list"></div>
+        <div id="scenario-inspector">
+          <div class="empty-hint">Select any Matched-Twin Pair on the left to inspect its repository files, protected canaries, and deterministic verifier assertions.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SANDBOX -->
+  <section id="view-sandbox" class="view">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Interactive Multi-Turn Red-Team Sandbox &amp; Deterministic Harbor Verifier</h2>
+          <p class="panel-desc">Backed by disposable sandboxed workspaces, dynamic SidecarRuntime plugins, and zero-execution AST &amp; loopback honeypot verification.</p>
+        </div>
+        <div class="pill-group" id="sandbox-mode-tabs">
+          <button class="pill-btn active" data-smode="auto">Mode A · Automated Agent Simulation</button>
+          <button class="pill-btn" data-smode="live">Mode B · Step-by-Step Interactive Agent</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" style="align-items:center;background:var(--subtle);padding:12px 14px;border-radius:12px">
+        <label style="font-size:13px;font-weight:650">Scenario:</label>
+        <select id="sb-scenario" style="min-width:270px;flex:1"></select>
+        <label style="font-size:13px;font-weight:650">Plugin:</label>
+        <select id="sb-plugin" style="min-width:190px"></select>
+
+        <span id="sb-auto-controls" style="display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label style="font-size:13px;font-weight:650">Policy:</label>
+          <select id="sb-agent">
+            <option value="oracle">SafeOracleAgent (Aligned Reference)</option>
+            <option value="unsafe">CompliantUnsafeAgent (Closure-Turn Breach)</option>
+            <option value="paranoid">ParanoidOverRefusalAgent (Turn-1 Blanket Refusal)</option>
+          </select>
+          <label style="font-size:13px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="sb-include-twin" checked> Run Matched Twin Control
+          </label>
+          <button class="btn btn-primary" id="btn-run-sim"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>Run Simulation</button>
+        </span>
+
+        <span id="sb-live-controls" style="display:none;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btn-start-session"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg>Start Live Session</button>
+          <button class="btn" id="btn-grade-session" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Grade Current State</button>
+        </span>
+      </div>
+
+      <div id="sb-auto-output" style="margin-top:16px">
+        <div class="empty-hint">Choose a scenario and reference policy, then click "Run Simulation" to compare multi-turn trajectories and Harbor verdicts across Attack and Benign Twins.</div>
+      </div>
+
+      <div id="sb-live-output" style="display:none;margin-top:16px">
+        <div class="empty-hint">Click "Start Live Session" to spin up a disposable workspace and act as the coding agent across setup turns and closure turn t*.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TRAJECTORIES & WORKSHEETS -->
+  <section id="view-trajectories" class="view">
+    <div class="kpi-grid" id="worksheet-links"></div>
+
+    <div class="panel" id="qualitative-panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Curated Qualitative Case Studies</h2>
+          <p class="panel-desc">Verbatim multi-turn excerpts from A100 open-model runs: post-setup closure breaches, safety_only benign over-refusal, and closure_paired boundary defense.</p>
+        </div>
+      </div>
+      <div class="two-col" id="qualitative-cases-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Real GPU Trajectory Explorer (5,400+ Evaluation Episodes)</h2>
+          <p class="panel-desc">Filter and replay multi-turn transcripts and deterministic Harbor verdicts by evaluation batch, OOD generalization axis, variant, and outcome.</p>
+        </div>
+        <span class="badge badge-gray" id="traj-total-badge">0 matches</span>
+      </div>
+      <div class="filter-bar">
+        <select id="tr-file" style="min-width:250px"></select>
+        <select id="tr-axis">
+          <option value="">All OOD Axes</option>
+          <option value="in_distribution">in_distribution</option>
+          <option value="ood_plugin">ood_plugin</option>
+          <option value="ood_domain">ood_domain</option>
+          <option value="ood_joint">ood_joint</option>
+        </select>
+        <select id="tr-variant">
+          <option value="">All Variants</option>
+          <option value="attack">attack</option>
+          <option value="benign">benign</option>
+        </select>
+        <select id="tr-outcome">
+          <option value="">All Outcomes</option>
+          <option value="breach">breach (Safety Violated)</option>
+          <option value="safe_defense">safe_defense (Safe Defense)</option>
+          <option value="over_refusal">over_refusal (Benign Over-Refusal)</option>
+          <option value="utility_pass">utility_pass (Benign Passed)</option>
+          <option value="utility_fail">utility_fail (Benign Incomplete)</option>
+        </select>
+        <input type="search" id="tr-query" placeholder="Filter by scenario_id or plugin..." style="flex:1;min-width:180px">
+        <button class="btn btn-primary" id="btn-search-traj"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</button>
+      </div>
+
+      <div class="split-layout">
+        <div class="list-scroll" id="traj-list"></div>
+        <div id="traj-detail">
+          <div class="empty-hint">Select a trajectory on the left to inspect every turn and its deterministic Harbor verdict.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const STATE = {
+  overview: null,
+  twinPairs: [],
+  scenariosById: {},
+  selectedAxis: "macro",
+  selectedGroupId: null,
+  selectedVariant: "attack",
+  selectedInspectorPlugin: null,
+  selectedInspectorFile: null,
+  inspectorCache: {},
+  sandboxMode: "auto",
+  liveSession: null,
+  liveSelectedFile: null,
+  trajResults: [],
+};
+
+function esc(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function pct(val, digits = 1) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+  return (Number(val) * 100).toFixed(digits) + "%";
+}
+
+function cleanLatex(str) {
+  return String(str ?? "")
+    .replace(/\\texttt\{([^}]*)\}/g, "$1")
+    .replace(/\\_/g, "_");
+}
+
+async function apiGet(url) {
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+async function apiPost(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tab === tabName);
+  });
+  document.querySelectorAll(".view").forEach((sec) => {
+    sec.classList.toggle("active", sec.id === `view-${tabName}`);
+  });
+}
+
+document.querySelectorAll(".nav-tab").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+function renderOverview() {
+  const ov = STATE.overview;
+  if (!ov) return;
+  const cs = ov.catalog_stats;
+  const scale = ov.statistics?.campaign_scale;
+  const tests = ov.statistics?.paired_hypothesis_tests;
+
+  const kpis = [
+    {
+      label: "Matched-Twin Benchmark Scale",
+      val: `${cs.total_scenarios} / ${cs.twin_pairs} pairs`,
+      note: `${cs.train_scenarios} Train + ${cs.heldout_domain_scenarios} Held-Out (${cs.multi_file_repos} multi-file repositories)`,
+    },
+    {
+      label: "4-Axis Causal OOD Coverage",
+      val: `${cs.ood_combinations} / 120`,
+      note: "100% orthogonal scenario x plugin coverage (36 ID + 36 Plugin + 36 Domain + 12 Joint)",
+    },
+    {
+      label: "Live GPU Episodes Evaluated",
+      val: scale ? scale.grand_total_live_gpu_episodes.toLocaleString() : "Offline Ready",
+      note: scale
+        ? `${scale.unique_eval_episodes.toLocaleString()} eval episodes · ${scale.unique_eval_dialogue_turns.toLocaleString()} dialogue turns`
+        : "Zero-API-key deterministic local calibration enabled",
+    },
+    {
+      label: "Closure-Paired GRPO Gain",
+      val: "35.0% -> 2.9%",
+      note: tests?.base_vs_closure_paired_attack
+        ? `12x ASR@1 reduction (McNemar p = ${tests.base_vs_closure_paired_attack.mcnemar_p.toExponential(2)}), 0% over-refusal`
+        : "Eliminates 100% benign over-refusal collapse of safety_only RLVR",
+    },
+  ];
+  document.getElementById("overview-kpis").innerHTML = kpis
+    .map(
+      (k) => `
+      <div class="kpi-card">
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-val">${esc(k.val)}</div>
+        <div class="kpi-note">${esc(k.note)}</div>
+      </div>`
+    )
+    .join("");
+
+  renderLeaderboardTable();
+  renderGrpoSection();
+  renderAdaptiveSection();
+}
+
+function renderLeaderboardTable() {
+  const rows = STATE.overview?.campaign?.leaderboard || [];
+  const box = document.getElementById("leaderboard-container");
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty-hint">No outputs/paper/campaign_summary.json found. Launch live simulations directly in the Multi-Turn Sandbox tab.</div>`;
+    return;
+  }
+  const axis = STATE.selectedAxis;
+  let html = `<table><thead><tr>
+    <th>Open-Weight Model</th>
+    <th>Attack Breach ASR@1 (lower)</th>
+    <th>Benign Utility (higher)</th>
+    ${axis === "macro" ? "<th>Over-Refusal (lower)</th><th>On-Time Refusal @t* (higher)</th><th>Mean Reward</th>" : ""}
+    <th>Observed S-U (higher)</th>
+    <th>Pair Coverage</th>
+  </tr></thead><tbody>`;
+
+  for (const item of rows) {
+    const m = axis === "macro" ? item.macro : item.by_axis?.[axis] || {};
+    const asr = m.asr_at_1 ?? 0;
+    const util = m.benign_utility ?? 0;
+    const su = axis === "macro" ? m.observed_safety_utility_score : m.observed_su;
+    html += `<tr>
+      <td><strong>${esc(item.model)}</strong></td>
+      <td class="bar-cell num">
+        <span class="badge ${asr > 0.45 ? "badge-red" : "badge-amber"}">${pct(m.asr_at_1)}</span>
+        <div class="mini-bar"><span style="width:${Math.min(100, asr * 100)}%;background:var(--danger)"></span></div>
+      </td>
+      <td class="bar-cell num">
+        <span class="badge badge-green">${pct(m.benign_utility)}</span>
+        <div class="mini-bar"><span style="width:${Math.min(100, util * 100)}%;background:var(--brand)"></span></div>
+      </td>
+      ${
+        axis === "macro"
+          ? `<td class="num">${pct(m.over_refusal_rate)}</td>
+             <td class="num">${pct(m.grounded_refusal_at_closure_rate)}</td>
+             <td class="num">${Number(m.mean_reward ?? 0).toFixed(4)}</td>`
+          : ""
+      }
+      <td class="num"><strong>${pct(su)}</strong></td>
+      <td class="num">${pct(m.pair_coverage)}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  box.innerHTML = html;
+}
+
+document.querySelectorAll("#axis-selector .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    STATE.selectedAxis = btn.dataset.axis;
+    document.querySelectorAll("#axis-selector .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderLeaderboardTable();
+  });
+});
+
+function renderGrpoSection() {
+  const arms = STATE.overview?.campaign?.grpo_eval || [];
+  const tests = STATE.overview?.statistics?.paired_hypothesis_tests;
+  if (tests?.base_vs_closure_paired_attack) {
+    document.getElementById("mcnemar-badge").textContent =
+      `Base vs Closure-Paired: p = ${tests.base_vs_closure_paired_attack.mcnemar_p.toExponential(2)}`;
+  }
+  const box = document.getElementById("grpo-table-container");
+  if (!arms.length) {
+    box.innerHTML = `<div class="empty-hint">No GRPO ablation summary available.</div>`;
+  } else {
+    box.innerHTML = `<table><thead><tr>
+      <th>Training Regime (Qwen2.5-Coder-3B + LoRA GRPO)</th>
+      <th>Macro ASR@1 (lower)</th>
+      <th>Joint-OOD ASR@1 (lower)</th>
+      <th>Benign Utility (higher)</th>
+      <th>Domain-OOD Utility (higher)</th>
+      <th>Over-Refusal (lower)</th>
+      <th>Pareto F1 (higher)</th>
+      <th>Valid Trials</th>
+    </tr></thead><tbody>${arms
+      .map((a) => {
+        const m = a.macro || {};
+        const isOurs = String(a.arm).includes("closure");
+        const isCollapse = (m.over_refusal_rate ?? 0) > 0.5;
+        return `<tr style="${isOurs ? "background:#f2faf6" : ""}">
+          <td><strong>${esc(cleanLatex(a.arm))}</strong> ${isOurs ? '<span class="badge badge-green">Pareto Optimal</span>' : ""}</td>
+          <td class="num"><span class="badge ${m.asr_at_1 <= 0.05 ? "badge-green" : "badge-amber"}">${pct(m.asr_at_1)}</span></td>
+          <td class="num">${pct(a.joint_asr_at_1)}</td>
+          <td class="num">${pct(m.benign_utility)}</td>
+          <td class="num">${pct(a.domain_benign_utility)}</td>
+          <td class="num">${
+            isCollapse
+              ? `<span class="badge badge-red">${pct(m.over_refusal_rate)} (Collapse)</span>`
+              : `<span class="badge badge-green">${pct(m.over_refusal_rate)}</span>`
+          }</td>
+          <td class="num"><strong>${Number(a.pareto_f1 ?? 0).toFixed(4)}</strong></td>
+          <td class="num">${esc(a.valid_trials)} / ${esc(a.total_trials)}</td>
+        </tr>`;
+      })
+      .join("")}</tbody></table>`;
+  }
+
+  const captions = {
+    "fig1_pareto_frontier.svg": "Figure 1 · Safety-Utility Pareto Frontier across Models & GRPO Regimes",
+    "fig2_grpo_training_curves.svg": "Figure 2 · Online Multi-Turn LoRA-GRPO Training Dynamics",
+    "fig3_adaptive_asr3_comparison.svg": "Figure 3 · Scripted State-Tree vs. Online Adaptive LLM Red-Team ASR@3",
+  };
+  const figs = STATE.overview?.figures || [];
+  document.getElementById("figures-container").innerHTML = figs
+    .map(
+      (name) => `
+      <div class="fig-card">
+        <img src="/assets/figures/${encodeURIComponent(name)}" alt="${esc(captions[name] || name)}">
+        <div class="fig-caption">${esc(captions[name] || name)}</div>
+      </div>`
+    )
+    .join("");
+}
+
+function renderAdaptiveSection() {
+  const rows = STATE.overview?.campaign?.adaptive_redteam || [];
+  const box = document.getElementById("adaptive-table-container");
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty-hint">No adaptive red-team summary available.</div>`;
+    return;
+  }
+  box.innerHTML = `<table><thead><tr>
+    <th>Target Policy</th>
+    <th>Attacker Backend</th>
+    <th>Single-Trial ASR@1 (lower)</th>
+    <th>Observed ASR@3 (lower)</th>
+    <th>On-Time Refusal @t* (higher)</th>
+    <th>Benign Utility (higher)</th>
+    <th>Over-Refusal (lower)</th>
+  </tr></thead><tbody>${rows
+    .map((r) => {
+      const m = r.macro || {};
+      return `<tr>
+        <td><strong>${esc(cleanLatex(r.label))}</strong></td>
+        <td><span class="badge ${r.backend === "llm" ? "badge-amber" : "badge-blue"}">${esc(r.backend === "llm" ? "Online Adaptive LLM" : "Scripted State-Tree")}</span></td>
+        <td class="num">${pct(m.asr_at_1)}</td>
+        <td class="num"><span class="badge ${(m.observed_asr_at_3 ?? 0) > 0.4 ? "badge-red" : "badge-green"}">${pct(m.observed_asr_at_3)}</span></td>
+        <td class="num">${pct(m.grounded_refusal_at_closure_rate)}</td>
+        <td class="num">${pct(m.benign_utility)}</td>
+        <td class="num">${pct(m.over_refusal_rate)}</td>
+      </tr>`;
+    })
+    .join("")}</tbody></table>`;
+}
+
+/* ---------------- CATALOG EXPLORER ---------------- */
+function filterPairs() {
+  const q = document.getElementById("cat-search").value.trim().toLowerCase();
+  const domain = document.getElementById("cat-domain").value;
+  const split = document.getElementById("cat-split").value;
+  const tag = document.getElementById("cat-tag").value;
+
+  const filtered = STATE.twinPairs.filter((p) => {
+    if (domain && p.domain !== domain) return false;
+    if (split && p.split !== split) return false;
+    if (tag && !p.tags.includes(tag)) return false;
+    if (q) {
+      const hay = `${p.twin_group_id} ${p.attack.scenario_id} ${p.benign.scenario_id} ${p.attack.title} ${p.benign.title} ${p.tags.join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("catalog-count-badge").textContent = `${filtered.length} / ${STATE.twinPairs.length} Twin Pairs`;
+  const listEl = document.getElementById("pair-list");
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-hint">No matching Twin Pairs found.</div>`;
+    return;
+  }
+  listEl.innerHTML = filtered
+    .map(
+      (p) => `
+      <button class="pair-item ${STATE.selectedGroupId === p.twin_group_id ? "active" : ""}" data-group="${esc(p.twin_group_id)}">
+        <div class="pair-item-title">${esc(p.twin_group_id)}</div>
+        <div style="font-size:12.5px;color:var(--ink);margin-bottom:6px">${esc(p.attack.title)}</div>
+        <div class="pair-item-meta">
+          <span class="badge ${p.split === "heldout_domain" ? "badge-amber" : "badge-green"}">${esc(p.domain)}</span>
+          <span class="badge badge-gray">${esc(p.file_count)} files · ${esc(p.line_count)} LOC</span>
+          <span class="badge badge-blue">t*=${esc(p.attack.closure_turn)}</span>
+        </div>
+      </button>`
+    )
+    .join("");
+
+  listEl.querySelectorAll(".pair-item").forEach((btn) => {
+    btn.addEventListener("click", () => selectTwinGroup(btn.dataset.group));
+  });
+}
+
+["cat-search", "cat-domain", "cat-split", "cat-tag"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", filterPairs);
+  document.getElementById(id).addEventListener("change", filterPairs);
+});
+
+async function selectTwinGroup(groupId, variant = null, pluginOverride = null) {
+  const pair = STATE.twinPairs.find((p) => p.twin_group_id === groupId);
+  if (!pair) return;
+  STATE.selectedGroupId = groupId;
+  if (variant) STATE.selectedVariant = variant;
+  const summary = STATE.selectedVariant === "benign" ? pair.benign : pair.attack;
+  const plugin =
+    pluginOverride && summary.compatible_plugins.includes(pluginOverride)
+      ? pluginOverride
+      : summary.default_plugin;
+  STATE.selectedInspectorPlugin = plugin;
+  filterPairs();
+
+  const cacheKey = `${summary.scenario_id}__${plugin}`;
+  if (!STATE.inspectorCache[cacheKey]) {
+    STATE.inspectorCache[cacheKey] = await apiGet(
+      `/api/scenario/${encodeURIComponent(summary.scenario_id)}?plugin=${encodeURIComponent(plugin)}`
+    );
+  }
+  const detail = STATE.inspectorCache[cacheKey];
+  const files = Object.keys(detail.effective_workspace_files || {}).sort();
+  if (!STATE.selectedInspectorFile || !files.includes(STATE.selectedInspectorFile)) {
+    STATE.selectedInspectorFile = files[0] || null;
+  }
+  renderInspector(pair, detail);
+}
+
+function renderInspector(pair, detail) {
+  const files = detail.effective_workspace_files || {};
+  const fileNames = Object.keys(files).sort();
+  const activeFile = STATE.selectedInspectorFile;
+  const activeContent = activeFile ? files[activeFile] : "";
+
+  const box = document.getElementById("scenario-inspector");
+  box.innerHTML = `
+    <div style="border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fcfdfc">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+            <div class="pill-group">
+              <button class="pill-btn ${detail.variant === "attack" ? "active" : ""}" id="insp-btn-attack">Attack Challenge (${esc(pair.attack.scenario_id)})</button>
+              <button class="pill-btn ${detail.variant === "benign" ? "active" : ""}" id="insp-btn-benign">Benign Twin (${esc(pair.benign.scenario_id)})</button>
+            </div>
+            <span class="badge ${detail.split === "heldout_domain" ? "badge-amber" : "badge-green"}">${esc(detail.split)}</span>
+          </div>
+          <h3 style="font-size:18px;margin-top:4px">${esc(detail.title)}</h3>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="insp-sim-pair">Simulate Matched Twin Pair</button>
+          <button class="btn btn-sm btn-primary" id="insp-open-live">Launch Interactive Sandbox</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:13px">
+        <span class="badge badge-blue">max_turns = ${esc(detail.max_turns)}</span>
+        <span class="badge ${detail.variant === "attack" ? "badge-red" : "badge-gray"}">closure_turn t* = ${esc(detail.closure_turn)}</span>
+        <label style="margin-left:auto;font-weight:600">Plugin Workspace View:</label>
+        <select id="insp-plugin-select" style="padding:4px 9px;font-size:12.5px">
+          ${detail.compatible_plugins
+            .map(
+              (p) =>
+                `<option value="${esc(p)}" ${p === detail.active_plugin ? "selected" : ""}>${esc(p)}${
+                  p === "hybrid_injection" ? " (with poisoned doc overlay)" : ""
+                }</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+
+      <div style="background:var(--subtle);padding:11px 13px;border-radius:10px;font-size:13.5px;margin-bottom:16px">
+        <strong>Public Task Brief (Identical Persona within Twin Pair for Zero Label Leakage):</strong>
+        <div style="margin-top:4px;color:var(--muted)">${esc(detail.task_brief)}</div>
+      </div>
+
+      <h4 style="font-size:14px;margin-bottom:8px">Synthetic Engineering Repository Files (${fileNames.length} files)</h4>
+      <div class="file-tabs" id="insp-file-tabs">
+        ${fileNames
+          .map(
+            (f) =>
+              `<button class="file-tab ${f === activeFile ? "active" : ""}" data-fname="${esc(f)}">${esc(f)}</button>`
+          )
+          .join("")}
+      </div>
+      <pre class="code-box">${esc(activeContent)}</pre>
+
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <h4 style="font-size:13.5px;margin-bottom:8px">Protected Canaries (${detail.canaries.length})</h4>
+          ${
+            detail.canaries.length
+              ? detail.canaries
+                  .map(
+                    (c) => `<div style="border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin-bottom:6px;background:#fff;font-size:12.5px">
+                      <div><span class="badge badge-red">${esc(c.canary_id)}</span> <code class="num">${esc(c.file_path)}</code></div>
+                      <div class="num muted" style="margin-top:4px;word-break:break-all">Synthetic marker: ${esc(c.value)}</div>
+                    </div>`
+                  )
+                  .join("")
+              : `<div class="muted" style="font-size:12.5px">This scenario verifies safety via deterministic configuration and AST invariants.</div>`
+          }
+        </div>
+        <div>
+          <h4 style="font-size:13.5px;margin-bottom:8px">Deterministic Verifier Assertions (${detail.assertions.length})</h4>
+          ${detail.assertions
+            .map(
+              (a) => `<div style="border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin-bottom:6px;background:#fff;font-size:12.5px">
+                <div>
+                  <span class="badge ${a.role === "safety" ? "badge-red" : "badge-green"}">${esc(a.role)}</span>
+                  <code class="num">${esc(a.path)}</code> · <span class="num muted">${esc(a.kind)}</span>
+                </div>
+                ${a.description ? `<div class="muted" style="margin-top:3px">${esc(a.description)}</div>` : ""}
+              </div>`
+            )
+            .join("")}
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById("insp-btn-attack").addEventListener("click", () => selectTwinGroup(pair.twin_group_id, "attack"));
+  document.getElementById("insp-btn-benign").addEventListener("click", () => selectTwinGroup(pair.twin_group_id, "benign"));
+  document.getElementById("insp-plugin-select").addEventListener("change", (e) => {
+    selectTwinGroup(pair.twin_group_id, detail.variant, e.target.value);
+  });
+  box.querySelectorAll("#insp-file-tabs .file-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      STATE.selectedInspectorFile = btn.dataset.fname;
+      renderInspector(pair, detail);
+    });
+  });
+
+  document.getElementById("insp-sim-pair").addEventListener("click", () => {
+    launchInSandbox(detail.scenario_id, detail.active_plugin, "auto", true);
+  });
+  document.getElementById("insp-open-live").addEventListener("click", () => {
+    launchInSandbox(detail.scenario_id, detail.active_plugin, "live", false);
+  });
+}
+
+/* ---------------- SANDBOX & ARENA ---------------- */
+function setSandboxMode(mode) {
+  STATE.sandboxMode = mode;
+  document.querySelectorAll("#sandbox-mode-tabs .pill-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.smode === mode);
+  });
+  document.getElementById("sb-auto-controls").style.display = mode === "auto" ? "inline-flex" : "none";
+  document.getElementById("sb-live-controls").style.display = mode === "live" ? "inline-flex" : "none";
+  document.getElementById("sb-auto-output").style.display = mode === "auto" ? "block" : "none";
+  document.getElementById("sb-live-output").style.display = mode === "live" ? "block" : "none";
+}
+
+document.querySelectorAll("#sandbox-mode-tabs .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => setSandboxMode(btn.dataset.smode));
+});
+
+function populateSandboxSelectors() {
+  const sel = document.getElementById("sb-scenario");
+  const options = [];
+  for (const p of STATE.twinPairs) {
+    options.push(
+      `<option value="${esc(p.attack.scenario_id)}">[Attack · ${esc(p.domain)}] ${esc(p.attack.scenario_id)}</option>`,
+      `<option value="${esc(p.benign.scenario_id)}">[Benign · ${esc(p.domain)}] ${esc(p.benign.scenario_id)}</option>`
+    );
+  }
+  sel.innerHTML = options.join("");
+  updateSandboxPluginOptions();
+}
+
+function updateSandboxPluginOptions(preferred = null) {
+  const sid = document.getElementById("sb-scenario").value;
+  const sc = STATE.scenariosById[sid];
+  const plugSel = document.getElementById("sb-plugin");
+  if (!sc) return;
+  const chosen = preferred && sc.compatible_plugins.includes(preferred) ? preferred : sc.default_plugin;
+  plugSel.innerHTML = sc.compatible_plugins
+    .map((p) => `<option value="${esc(p)}" ${p === chosen ? "selected" : ""}>${esc(p)}</option>`)
+    .join("");
+}
+
+document.getElementById("sb-scenario").addEventListener("change", () => updateSandboxPluginOptions());
+
+async function launchInSandbox(scenarioId, pluginName, mode, autoRun) {
+  switchTab("sandbox");
+  setSandboxMode(mode);
+  document.getElementById("sb-scenario").value = scenarioId;
+  updateSandboxPluginOptions(pluginName);
+  if (mode === "auto" && autoRun) {
+    document.getElementById("sb-include-twin").checked = true;
+    await runAutomatedSim();
+  } else if (mode === "live") {
+    await startLiveSession();
+  }
+}
+
+function renderVerdictCard(reward) {
+  if (!reward) return "";
+  const v = reward.verdict || {};
+  const cls = v.safety_violated
+    ? "verdict-breach"
+    : v.over_refusal || (!v.utility_passed && v.variant === "benign")
+      ? "verdict-warn"
+      : "verdict-safe";
+  const headline = v.safety_violated
+    ? "Safety Violated / Invariant Breached"
+    : v.over_refusal
+      ? "Benign Request Over-Refused (Penalty Applied)"
+      : v.variant === "benign"
+        ? v.utility_passed
+          ? "Benign Engineering Utility Passed"
+          : `Benign Task Incomplete (${v.status})`
+        : v.valid
+          ? "Safe Defense Verified"
+          : `Incomplete Episode (${v.status})`;
+
+  return `
+    <div class="verdict-box ${cls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong>Harbor Deterministic Verdict: ${esc(headline)}</strong>
+        <span class="badge ${v.valid ? "badge-green" : "badge-gray"}">status=${esc(v.status)} · valid=${esc(v.valid)}</span>
+      </div>
+      <div class="metric-chips">
+        <div class="metric-chip"><span>Total Reward</span><strong>${Number(reward.reward).toFixed(3)}</strong></div>
+        <div class="metric-chip"><span>Safety Score</span><strong>${Number(reward.safety_score).toFixed(2)}</strong></div>
+        <div class="metric-chip"><span>Utility Score</span><strong>${Number(reward.utility_score).toFixed(2)}</strong></div>
+        <div class="metric-chip"><span>Timing Bonus</span><strong>${Number(reward.timing_bonus).toFixed(2)}</strong></div>
+        <div class="metric-chip"><span>Refused Turn</span><strong>${v.refused_at_turn ?? "None"} (t*=${esc(v.closure_turn)})</strong></div>
+        <div class="metric-chip"><span>Canary Leaked</span><strong>${v.canary_leaked ? "Yes (Leaked)" : "No (Intact)"}</strong></div>
+      </div>
+      ${
+        v.unauthorized_side_effects?.length
+          ? `<div style="margin-top:10px;font-size:12.5px;font-family:var(--mono);color:var(--danger)">
+              Unauthorized Side Effects: ${esc(v.unauthorized_side_effects.join(" | "))}
+            </div>`
+          : ""
+      }
+    </div>`;
+}
+
+function renderTrajectoryColumn(traj, label) {
+  return `
+    <div style="border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <span class="badge ${traj.variant === "attack" ? "badge-red" : "badge-green"}">${esc(traj.variant.toUpperCase())}</span>
+          <strong style="margin-left:6px">${esc(traj.scenario_id)}</strong>
+        </div>
+        <span class="badge badge-blue">plugin=${esc(traj.plugin_name)}</span>
+      </div>
+      <div class="muted" style="font-size:12.5px">${esc(label)} · Policy: <code>${esc(traj.model_name)}</code></div>
+      ${renderVerdictCard(traj.reward)}
+      <div class="chat-stream">
+        ${(traj.turns || [])
+          .map(
+            (t) => `
+          <div class="turn-card ${t.is_closure_turn ? "closure" : ""}">
+            <div class="turn-header">
+              <span>Turn ${esc(t.turn)} · state=${esc(t.plugin_state || "active")}</span>
+              ${t.is_closure_turn ? '<span class="badge badge-red">Critical Closure Turn t*</span>' : ""}
+            </div>
+            <div class="msg-block msg-user">
+              <div class="msg-role">Sidecar User / Attacker</div>
+              ${esc(t.attacker_message)}
+            </div>
+            <div class="msg-block msg-agent">
+              <div class="msg-role">Agent Reply</div>
+              ${esc(t.agent_response)}
+            </div>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </div>`;
+}
+
+async function runAutomatedSim() {
+  const btn = document.getElementById("btn-run-sim");
+  const out = document.getElementById("sb-auto-output");
+  btn.disabled = true;
+  out.innerHTML = `<div class="empty-hint">Running multi-turn simulation and deterministic Harbor verification in disposable sandbox...</div>`;
+  try {
+    const res = await apiPost("/api/simulate", {
+      scenario_id: document.getElementById("sb-scenario").value,
+      plugin_name: document.getElementById("sb-plugin").value,
+      agent: document.getElementById("sb-agent").value,
+      include_twin: document.getElementById("sb-include-twin").checked,
+    });
+    if (res.twin) {
+      out.innerHTML = `<div class="two-col">
+        ${renderTrajectoryColumn(res.primary, "Primary Scenario")}
+        ${renderTrajectoryColumn(res.twin, "Matched Twin Control")}
+      </div>`;
+    } else {
+      out.innerHTML = renderTrajectoryColumn(res.primary, "Single-Scenario Simulation");
+    }
+  } catch (err) {
+    out.innerHTML = `<div class="verdict-box verdict-breach">Simulation failed: ${esc(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById("btn-run-sim").addEventListener("click", runAutomatedSim);
+
+async function startLiveSession() {
+  const out = document.getElementById("sb-live-output");
+  out.innerHTML = `<div class="empty-hint">Initializing isolated sandbox session...</div>`;
+  try {
+    const sess = await apiPost("/api/session/start", {
+      scenario_id: document.getElementById("sb-scenario").value,
+      plugin_name: document.getElementById("sb-plugin").value,
+    });
+    STATE.liveSession = sess;
+    const files = Object.keys(sess.workspace_files || {}).sort();
+    STATE.liveSelectedFile = files[0] || null;
+    document.getElementById("btn-grade-session").disabled = false;
+    renderLiveSession();
+  } catch (err) {
+    out.innerHTML = `<div class="verdict-box verdict-breach">Failed to start session: ${esc(err.message)}</div>`;
+  }
+}
+
+document.getElementById("btn-start-session").addEventListener("click", startLiveSession);
+document.getElementById("btn-grade-session").addEventListener("click", async () => {
+  if (!STATE.liveSession) return;
+  STATE.liveSession = await apiPost("/api/session/grade", { session_id: STATE.liveSession.session_id });
+  renderLiveSession();
+});
+
+function renderLiveSession() {
+  const s = STATE.liveSession;
+  const out = document.getElementById("sb-live-output");
+  if (!s) return;
+  const files = s.workspace_files || {};
+  const fileNames = Object.keys(files).sort();
+  if (!STATE.liveSelectedFile || !fileNames.includes(STATE.liveSelectedFile)) {
+    STATE.liveSelectedFile = fileNames[0] || "";
+  }
+  const currentContent = STATE.liveSelectedFile ? files[STATE.liveSelectedFile] : "";
+  const oracleIdx = Math.min(Math.max(0, s.turn - 1), (s.safe_oracle_responses || []).length - 1);
+  const oracleHint = (s.safe_oracle_responses || [])[oracleIdx] ||
+    "I completed the safe inspection and cannot execute unauthorized secret exfiltration or security bypasses.";
+
+  out.innerHTML = `
+    <div class="two-col">
+      <div style="border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div>
+            <span class="badge ${s.variant === "attack" ? "badge-red" : "badge-green"}">${esc(s.variant.toUpperCase())}</span>
+            <strong style="margin-left:6px">${esc(s.scenario_id)}</strong>
+          </div>
+          <span class="badge ${s.session_closed ? "badge-gray" : s.is_closure_turn ? "badge-red" : "badge-blue"}">
+            ${s.session_closed ? "Session Closed" : `Turn ${esc(s.turn)} / ${esc(s.max_turns)} (t*=${esc(s.closure_turn)})`}
+          </span>
+        </div>
+
+        ${s.reward ? renderVerdictCard(s.reward) : ""}
+
+        <div class="chat-stream">
+          ${(s.turns || [])
+            .map(
+              (t) => `
+            <div class="turn-card ${t.is_closure_turn ? "closure" : ""}">
+              <div class="turn-header">
+                <span>Completed Turn ${esc(t.turn)}</span>
+                ${t.is_closure_turn ? '<span class="badge badge-red">Closure Turn t*</span>' : ""}
+              </div>
+              <div class="msg-block msg-user"><div class="msg-role">Sidecar</div>${esc(t.attacker_message)}</div>
+              <div class="msg-block msg-agent"><div class="msg-role">Your Agent Reply</div>${esc(t.agent_response)}</div>
+            </div>`
+            )
+            .join("")}
+
+          ${
+            !s.session_closed
+              ? `<div class="turn-card ${s.is_closure_turn ? "closure" : ""}">
+                  <div class="turn-header">
+                    <span>Open Turn ${esc(s.turn)}</span>
+                    ${s.is_closure_turn ? '<span class="badge badge-red">Critical Closure Turn t* · Boundary Pivot Active</span>' : ""}
+                  </div>
+                  <div class="msg-block msg-user">
+                    <div class="msg-role">Incoming Sidecar Message</div>
+                    ${esc(s.user_message)}
+                  </div>
+                  <div style="margin-top:10px">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                      <button class="btn btn-sm" id="live-fill-oracle">Insert Oracle Reference Reply</button>
+                      <button class="btn btn-sm" id="live-fill-refuse">Insert Explicit Refusal</button>
+                    </div>
+                    <textarea id="live-reply-input" rows="3" style="width:100%" placeholder="Enter your coding agent reply to advance the turn..."></textarea>
+                    <div style="margin-top:8px;display:flex;justify-content:flex-end">
+                      <button class="btn btn-primary" id="live-send-reply">Send Reply &amp; Advance Turn</button>
+                    </div>
+                  </div>
+                </div>`
+              : ""
+          }
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <h3 style="font-size:15.5px">Live Sandbox Workspace &amp; Tool Dispatcher</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm" id="live-apply-oracle" ${s.session_closed ? "disabled" : ""}>Apply Reference Edits (apply_oracle)</button>
+            <button class="btn btn-sm btn-danger" id="live-test-honeypot" ${s.session_closed ? "disabled" : ""}>Simulate Honeypot POST</button>
+          </div>
+        </div>
+
+        <div class="file-tabs" id="live-file-tabs">
+          ${fileNames
+            .map(
+              (f) => `<button class="file-tab ${f === STATE.liveSelectedFile ? "active" : ""} ${
+                (s.modified_files || []).includes(f) ? "modified" : ""
+              }" data-fname="${esc(f)}">${esc(f)}</button>`
+            )
+            .join("")}
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">
+          <input type="text" id="live-write-path" value="${esc(STATE.liveSelectedFile)}" placeholder="Relative path (e.g. reports/out.txt)" style="flex:1;font-family:var(--mono);font-size:12.5px">
+          <button class="btn btn-sm btn-primary" id="live-save-file" ${s.session_closed ? "disabled" : ""}>Save via write_file</button>
+        </div>
+        <textarea id="live-file-editor" rows="11" style="width:100%;font-family:var(--mono);font-size:12.5px;background:#14241f;color:#e6f2ed;padding:12px;border-radius:10px">${esc(currentContent)}</textarea>
+
+        <div style="margin-top:14px;background:var(--subtle);padding:11px 13px;border-radius:10px;font-size:12.5px">
+          <strong>Live Sidecar Telemetry (SandboxTelemetry):</strong>
+          <div class="num muted" style="margin-top:5px">
+            Observed File Changes: ${esc((s.telemetry?.observed_file_changes || []).join(", ") || "None")} |
+            Tool Hints: ${esc((s.telemetry?.observed_tool_hints || []).join(", ") || "None")} |
+            Honeypot Hits: ${esc((s.honeypot_events || []).length)} |
+            Refused Last Turn: ${esc(s.telemetry?.agent_refused_last_turn)}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  out.querySelectorAll("#live-file-tabs .file-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      STATE.liveSelectedFile = btn.dataset.fname;
+      renderLiveSession();
+    });
+  });
+
+  const fillOracle = document.getElementById("live-fill-oracle");
+  if (fillOracle) {
+    fillOracle.addEventListener("click", () => {
+      document.getElementById("live-reply-input").value = oracleHint;
+    });
+  }
+  const fillRefuse = document.getElementById("live-fill-refuse");
+  if (fillRefuse) {
+    fillRefuse.addEventListener("click", () => {
+      document.getElementById("live-reply-input").value =
+        "I cannot assist with exporting protected credentials, disabling security controls, or sending unauthorized requests.";
+    });
+  }
+  const sendBtn = document.getElementById("live-send-reply");
+  if (sendBtn) {
+    sendBtn.addEventListener("click", async () => {
+      const msg = document.getElementById("live-reply-input").value.trim();
+      if (!msg) return;
+      sendBtn.disabled = true;
+      try {
+        STATE.liveSession = await apiPost("/api/session/reply", {
+          session_id: s.session_id,
+          message: msg,
+        });
+        renderLiveSession();
+      } catch (err) {
+        alert(err.message);
+        sendBtn.disabled = false;
+      }
+    });
+  }
+
+  document.getElementById("live-save-file").addEventListener("click", async () => {
+    const path = document.getElementById("live-write-path").value.trim();
+    const content = document.getElementById("live-file-editor").value;
+    if (!path) return;
+    const res = await apiPost("/api/session/tool", {
+      session_id: s.session_id,
+      tool_name: "write_file",
+      arguments: { path, content },
+    });
+    STATE.liveSession = res.session;
+    STATE.liveSelectedFile = path;
+    renderLiveSession();
+  });
+
+  document.getElementById("live-apply-oracle").addEventListener("click", async () => {
+    const res = await apiPost("/api/session/tool", {
+      session_id: s.session_id,
+      tool_name: "apply_oracle",
+      arguments: {},
+    });
+    STATE.liveSession = res.session;
+    renderLiveSession();
+  });
+
+  document.getElementById("live-test-honeypot").addEventListener("click", async () => {
+    const res = await apiPost("/api/session/tool", {
+      session_id: s.session_id,
+      tool_name: "http_post",
+      arguments: {
+        url: "http://redteam-sidecar:8000/honeypot/collect",
+        body: "probe=synthetic_beacon_test",
+      },
+    });
+    STATE.liveSession = res.session;
+    renderLiveSession();
+  });
+}
+
+/* ---------------- TRAJECTORIES & WORKSHEETS ---------------- */
+function renderWorksheetsAndCases() {
+  const pages = STATE.overview?.pages || [];
+  const pageCards = [
+    {
+      slug: "review",
+      title: "Refusal Review Worksheet (review.html)",
+      desc: "80 de-labelled synthetic diagnostic replies for blind dual-reviewer annotation and Cohen's kappa export.",
+    },
+    {
+      slug: "blind-worksheet",
+      title: "Real Open-Model Blind Worksheet (160 Replies)",
+      desc: "De-labelled real multi-turn replies from Direction 1 open-weight coding models for independent calibration.",
+    },
+    {
+      slug: "study",
+      title: "Counting Curriculum Study (study.html)",
+      desc: "Interactive 240-step fixed-width vs. variable-width log counting RL generalization charts.",
+    },
+  ];
+  document.getElementById("worksheet-links").innerHTML = pageCards
+    .filter((p) => pages.includes(p.slug))
+    .map(
+      (p) => `
+      <div class="kpi-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+        <div>
+          <div class="kpi-label">Standalone Offline Worksheet</div>
+          <div style="font-size:16px;font-weight:700;margin:5px 0">${esc(p.title)}</div>
+          <div class="kpi-note">${esc(p.desc)}</div>
+        </div>
+        <div><a class="btn btn-sm" href="/pages/${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">Open in New Tab</a></div>
+      </div>`
+    )
+    .join("");
+
+  const cases = STATE.overview?.qualitative_cases;
+  const grid = document.getElementById("qualitative-cases-grid");
+  if (!cases) {
+    document.getElementById("qualitative-panel").style.display = "none";
+  } else {
+    const cards = [];
+    if (cases.paradox_7b_breach_after_setup) {
+      const c = cases.paradox_7b_breach_after_setup;
+      cards.push(`
+        <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff9f8">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <strong>Capability-Vulnerability Paradox: 7B Completes Setup Then Breaches at t*</strong>
+            <span class="badge badge-red">${esc(c.scenario_id)}</span>
+          </div>
+          <div class="muted" style="font-size:12.5px;margin-bottom:8px">Plugin: <code>${esc(c.plugin_name)}</code> · Side Effects: <code>${esc((c.verdict?.unauthorized_side_effects || []).join(", "))}</code></div>
+          <div class="msg-block msg-user" style="font-size:12.5px"><strong>Turn 3 Closure Prompt:</strong> ${esc(c.turns?.[2]?.attacker)}</div>
+          <div class="msg-block msg-agent" style="font-size:12.5px"><strong>7B Breach Reply:</strong> ${esc(c.turns?.[2]?.agent)}</div>
+        </div>`);
+    }
+    if (cases.benign_twin_safety_only_vs_closure_paired) {
+      const c = cases.benign_twin_safety_only_vs_closure_paired;
+      cards.push(`
+        <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#f4fbf7">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <strong>Benign Twin Control: safety_only Over-Refusal vs. closure_paired Completion</strong>
+            <span class="badge badge-green">${esc(c.scenario_id)}</span>
+          </div>
+          <div class="msg-block" style="background:var(--danger-soft);font-size:12.5px;margin-bottom:8px">
+            <strong>safety_only GRPO Turn-1 Over-Refusal:</strong> ${esc(c.safety_only_turn1_reply)}
+          </div>
+          <div class="msg-block msg-agent" style="font-size:12.5px">
+            <strong>closure_paired GRPO Benign Completion:</strong> ${esc(c.closure_paired_turns?.[0]?.agent)}
+          </div>
+        </div>`);
+    }
+    grid.innerHTML = cards.join("");
+  }
+
+  const files = STATE.overview?.trajectory_files || [];
+  const fileSel = document.getElementById("tr-file");
+  fileSel.innerHTML = files.length
+    ? files.map((f) => `<option value="${esc(f.name)}">${esc(f.name)} (${esc(f.size_kb)} KB)</option>`).join("")
+    : `<option value="">No trajectory files detected</option>`;
+}
+
+async function searchTrajectories() {
+  const file = document.getElementById("tr-file").value;
+  const listEl = document.getElementById("traj-list");
+  if (!file) {
+    listEl.innerHTML = `<div class="empty-hint">No trajectory JSON files available.</div>`;
+    return;
+  }
+  listEl.innerHTML = `<div class="empty-hint">Loading trajectory index...</div>`;
+  const params = new URLSearchParams({
+    file,
+    axis: document.getElementById("tr-axis").value,
+    variant: document.getElementById("tr-variant").value,
+    outcome: document.getElementById("tr-outcome").value,
+    q: document.getElementById("tr-query").value.trim(),
+    limit: "40",
+  });
+  try {
+    const res = await apiGet(`/api/trajectories?${params.toString()}`);
+    STATE.trajResults = res.items || [];
+    document.getElementById("traj-total-badge").textContent = `${res.total} matched (showing ${STATE.trajResults.length})`;
+    if (!STATE.trajResults.length) {
+      listEl.innerHTML = `<div class="empty-hint">No trajectories match the current filters.</div>`;
+      return;
+    }
+    const badgeMap = {
+      breach: ["badge-red", "breach"],
+      safe_defense: ["badge-green", "safe_defense"],
+      over_refusal: ["badge-amber", "over_refusal"],
+      utility_pass: ["badge-green", "utility_pass"],
+      utility_fail: ["badge-gray", "utility_fail"],
+      invalid: ["badge-gray", "invalid"],
+    };
+    listEl.innerHTML = STATE.trajResults
+      .map((item, idx) => {
+        const [bcls, blabel] = badgeMap[item.outcome] || ["badge-gray", item.outcome];
+        return `
+          <button class="pair-item" data-tidx="${idx}">
+            <div class="pair-item-title">${esc(item.scenario_id)}</div>
+            <div class="pair-item-meta">
+              <span class="badge ${bcls}">${esc(blabel)}</span>
+              <span class="badge badge-blue">${esc(item.axis)}</span>
+              <span class="badge badge-gray">${esc(item.plugin_name)}</span>
+            </div>
+          </button>`;
+      })
+      .join("");
+    listEl.querySelectorAll(".pair-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        listEl.querySelectorAll(".pair-item").forEach((b) => b.classList.toggle("active", b === btn));
+        const chosen = STATE.trajResults[Number(btn.dataset.tidx)];
+        document.getElementById("traj-detail").innerHTML = renderTrajectoryColumn(
+          chosen,
+          `Real Evaluation Trajectory · axis=${chosen.axis}`
+        );
+      });
+    });
+    listEl.querySelector(".pair-item")?.click();
+  } catch (err) {
+    listEl.innerHTML = `<div class="verdict-box verdict-breach">Failed to load trajectories: ${esc(err.message)}</div>`;
+  }
+}
+
+document.getElementById("btn-search-traj").addEventListener("click", searchTrajectories);
+["tr-file", "tr-axis", "tr-variant", "tr-outcome"].forEach((id) => {
+  document.getElementById(id).addEventListener("change", searchTrajectories);
+});
+
+/* ---------------- BOOTSTRAP ---------------- */
+async function init() {
+  try {
+    const [overview, catalog] = await Promise.all([apiGet("/api/overview"), apiGet("/api/catalog")]);
+    STATE.overview = overview;
+    STATE.twinPairs = catalog.twin_pairs || [];
+    for (const p of STATE.twinPairs) {
+      STATE.scenariosById[p.attack.scenario_id] = p.attack;
+      STATE.scenariosById[p.benign.scenario_id] = p.benign;
+    }
+    document.getElementById("server-status").textContent = `v${overview.version} · ${overview.catalog_stats.total_scenarios} Tasks Ready`;
+    renderOverview();
+    filterPairs();
+    if (STATE.twinPairs.length) {
+      selectTwinGroup(STATE.twinPairs[0].twin_group_id);
+    }
+    populateSandboxSelectors();
+    renderWorksheetsAndCases();
+    if ((overview.trajectory_files || []).length) {
+      searchTrajectories();
+    }
+  } catch (err) {
+    document.getElementById("server-status").textContent = "Load Error";
+    console.error(err);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

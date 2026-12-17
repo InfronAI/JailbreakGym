@@ -1,0 +1,4 @@
+# An internal diagnostic partition of TRAIN. Both members of a pair stay together.
+# Use this file for both rl-rollout and eval-ood before comparing their results.
+heldout_domain = "permission_bypass"
+heldout_plugin = "urgency_hijack"

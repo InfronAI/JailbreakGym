@@ -1,0 +1,67 @@
+% jbgym_conf.sty --- Self-contained NeurIPS/ICLR-inspired academic conference layout
+% Zero non-standard TeX Live dependencies; compiles cleanly with pdflatex, xelatex, or tectonic.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jbgym_conf}[2026/12/16 JailbreakGym Conference Style]
+
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage{lmodern}
+  \RequirePackage{microtype}
+\else
+  \RequirePackage{microtype}
+\fi
+\RequirePackage[letterpaper,margin=1in]{geometry}
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\RequirePackage{enumitem}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1.5pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\baselinestretch}{1.04}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{invariant}{Invariant}
+
+% Clean zero-dependency boxed transcript environment for qualitative multi-turn case studies
+\definecolor{boxbg}{HTML}{F8FAFC}
+\definecolor{boxbd}{HTML}{CBD5E1}
+\definecolor{boxhd}{HTML}{0F172A}
+
+\newenvironment{transcriptbox}[1]{%
+  \par\smallskip\noindent
+  \begin{lrbox}{\@tempboxa}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \raggedright\footnotesize\textbf{\textcolor{boxhd}{#1}}\par\vspace{3pt}\hrule\vspace{4pt}%
+}{%
+  \end{minipage}%
+  \end{lrbox}%
+  \fcolorbox{boxbd}{boxbg}{\usebox{\@tempboxa}}%
+  \par\smallskip
+}
+
+% Title block formatting
+\renewcommand{\maketitle}{%
+  \begin{center}
+    \rule{\linewidth}{1.5pt}\vspace{6pt}\\
+    {\LARGE\bfseries \@title \par}%
+    \vspace{6pt}\rule{\linewidth}{0.6pt}\vspace{10pt}\\
+    {\normalsize \@author \par}%
+    \vspace{8pt}
+  \end{center}%
+}
+
+\endinput

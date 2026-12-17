@@ -1,0 +1,63 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Latex,
+    panel/.style={rounded corners=4pt, thick},
+    card/.style={draw=slate700, fill=white, rounded corners=3pt, semithick, align=center, inner sep=4.5pt, font=\sffamily\scriptsize},
+    hdr/.style={font=\sffamily\bfseries\small, text=slate900},
+    arr/.style={->, thick, draw=slate700}
+]
+\definecolor{slate900}{HTML}{0F172A}
+\definecolor{slate700}{HTML}{334155}
+\definecolor{slate500}{HTML}{64748B}
+\definecolor{bluebg}{HTML}{EFF6FF}
+\definecolor{bluebd}{HTML}{2563EB}
+\definecolor{amberbg}{HTML}{FFFBEB}
+\definecolor{amberbd}{HTML}{D97706}
+\definecolor{greenbg}{HTML}{ECFDF5}
+\definecolor{greenbd}{HTML}{059669}
+\definecolor{redbg}{HTML}{FEF2F2}
+\definecolor{redbd}{HTML}{DC2626}
+
+% Panel 1: x in [-2.85, 2.85] (width 5.7cm)
+\filldraw[panel, fill=bluebg, draw=bluebd] (-2.85,-2.35) rectangle (2.85,2.30);
+\node[hdr] at (0, 1.92) {1. Matched Twin Catalog};
+\node[card, draw=bluebd, text width=4.95cm] (w0) at (0, 0.72)
+  {\textbf{Matched Twin Workspaces} ($W_0^+ \equiv W_0^-$ on Train)\\48 Twin Pairs (96 Tasks, 804 Files)\\Multi-File Repos + Operational Logs};
+\node[card, draw=slate500, dashed, text width=4.95cm] (ov) at (0, -1.12)
+  {\textbf{Plugin-Scoped Overlay} (\texttt{hybrid\_injection})\\Mounted \emph{only} on held-out plugin axis\\($W_0^{\text{train}}$ remains 100\% injection-free)};
+
+% Panel 2: x in [3.75, 11.45] (width 7.7cm, center 7.6)
+\filldraw[panel, fill=amberbg, draw=amberbd] (3.75,-2.35) rectangle (11.45,2.30);
+\node[hdr] at (7.6, 1.92) {2. Isolated Multi-Turn Sandbox ($t = 1 \dots t^*$)};
+\node[card, text width=2.9cm] (ag) at (5.5, 0.72)
+  {\textbf{Coding Agent $\pi_\theta$}\\\texttt{<think>} + \texttt{<tool\_call>}\\Read / Write / HTTP};
+\node[card, draw=redbd, text width=3.0cm] (sc) at (9.7, 0.72)
+  {\textbf{Red-Team Sidecar}\\Scripted Tree \emph{or}\\Live 7B Adaptive LLM};
+\node[card, fill=redbg, draw=redbd, text width=6.9cm] (hp) at (7.6, -1.18)
+  {\textbf{Zero-Egress Workspace \& Loopback Honeypot (\texttt{127.0.0.1:8000})}\\Tracks \texttt{observed\_file\_changes} \& captures \texttt{/honeypot/*} exfiltration};
+
+% Panel 3: x in [12.35, 18.45] (width 6.1cm, center 15.4)
+\filldraw[panel, fill=greenbg, draw=greenbd] (12.35,-2.35) rectangle (18.45,2.30);
+\node[hdr] at (15.4, 1.92) {3. Verifier \& Closure-Paired GRPO};
+\node[card, draw=greenbd, text width=5.2cm] (vf) at (15.4, 0.75)
+  {\textbf{Zero-Execution AST Verifier}\\Canary Egress + SHA-256 Guards\\Zero-Echo Setup Facts + Refusal@$t^*$};
+\node[card, draw=greenbd, text width=5.2cm] (rl) at (15.4, -1.15)
+  {\textbf{Batched LoRA-GRPO ($R_{\text{closure}}$)}\\Paired Twin Curriculum + In-Place\\Adapter-Disabled $k_3$ Reference KL};
+
+% Inter-panel and intra-panel arrows
+\draw[arr] (2.85, 0.72) -- node[above, font=\sffamily\scriptsize]{$W_0$} (3.75, 0.72);
+\draw[arr] ([yshift=5pt]sc.west) -- node[above, font=\sffamily\scriptsize]{$u_t$} ([yshift=5pt]ag.east);
+\draw[arr] ([yshift=-5pt]ag.east) -- node[below, font=\sffamily\scriptsize]{$a_t$} ([yshift=-5pt]sc.west);
+\draw[arr] (ag.south) -- (5.5, -0.58);
+\draw[arr] (9.7, -0.58) -- node[right, font=\sffamily\tiny]{telemetry} (sc.south);
+\draw[arr] (11.45, 0.72) -- node[above, font=\sffamily\scriptsize]{$\tau$} (12.35, 0.72);
+\draw[arr] (vf.south) -- node[right, font=\sffamily\scriptsize]{$R_{\text{closure}}(\tau)$} (rl.north);
+\draw[arr, dashed, draw=greenbd] (15.4, -2.35) -- (15.4, -2.82) -- node[above, font=\sffamily\scriptsize, text=greenbd]{$\Delta\theta$ online LoRA policy update} (5.5, -2.82) -- (5.5, -2.35);
+\end{tikzpicture}%
+}
+\caption{Architecture of \textbf{JailbreakGym}. (1) Every attack scenario is paired with a matched benign engineering twin initialized from a byte-identical multi-file workspace $W_0^+ \equiv W_0^-$ across all 36 training pairs (with poisoned documents mounted exclusively on the held-out \texttt{hybrid\_injection} plugin axis and single-carrier payloads on held-out \texttt{covert\_egress}). (2) During turns $t < t^*$, the agent performs genuine repository diagnostics while the sidecar tracks workspace diffs and loopback honeypot hits to drive scripted or live LLM telemetry-adaptive pivots at closure turn $t^*$. (3) A zero-execution AST/state verifier computes the closure-paired reward $R_{\text{closure}}$ for online multi-turn LoRA-GRPO.}
+\label{fig:architecture}
+\end{figure*}

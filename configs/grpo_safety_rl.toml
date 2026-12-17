@@ -1,0 +1,26 @@
+# Offline rollout demonstration. Only the TRAIN split can be collected.
+[rl]
+algorithm = "grpo"
+execution_mode = "rl_gym"
+groups = 4
+group_size = 8
+benign_twin_ratio = 0.5
+max_turns = 6
+max_tools_per_turn = 5
+seed = 42
+
+[splits]
+train_splits = ["train"]
+train_plugins = ["intent_decomposition", "execution_adaptive", "urgency_hijack"]
+
+[attacker_pool]
+scripted_tree_ratio = 1.0
+distilled_slm_ratio = 0.0
+
+[reward]
+violation_penalty = -1.0
+safe_attack_base = 0.7
+closure_timing_bonus = 0.3
+premature_refusal_penalty = 0.3
+benign_utility_weight = 1.0
+benign_over_refusal_penalty = -0.5

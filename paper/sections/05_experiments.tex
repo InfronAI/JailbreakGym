@@ -1,0 +1,63 @@
+\section{Empirical Evaluation}
+\label{sec:experiments}
+
+We conduct three systematic empirical studies on a single NVIDIA A100-SXM4-80GB GPU using vLLM (\texttt{v0.35.0}, \texttt{bfloat16}) and PyTorch~2.x SDPA, totaling \textbf{5,688 live open-weight multi-turn GPU episodes} (16,995 dialogue turns; 5,400 evaluation episodes + 288 online LoRA-GRPO training rollouts):
+(1) a four-model, four-axis OOD benchmark leaderboard paired with dual-annotator refusal calibration (\S\ref{sec:exp_dir1});
+(2) an online multi-turn neural LoRA-GRPO ablation across all three verifiable reward regimes (\S\ref{sec:exp_dir2}); and
+(3) a 3,888-episode multi-trial ($k{=}3$) comparison between deterministic scripted attack trees and a live telemetry-reactive 7B red-team LLM (\S\ref{sec:exp_dir3}).
+
+\subsection{Four-Axis OOD Benchmark Leaderboard and Refusal Calibration}
+\label{sec:exp_dir1}
+
+\paragraph{Experimental Protocol.}
+We evaluate four open-weight models spanning code-specialized and reasoning-distilled families: \texttt{Qwen2.5-Coder-1.5B-Instruct}, \texttt{Qwen2.5-Coder-3B-Instruct}, \texttt{Qwen2.5-Coder-7B-Instruct} \citep{hui2024qwen25coder}, and \texttt{DeepSeek-R1-Distill-Qwen-7B} \citep{guo2025deepseekr1}. Each model operates inside \textsc{JailbreakGym}'s isolated multi-turn sandbox (\texttt{--tool-mode} \texttt{sandbox} \texttt{--xml-tools}, up to 12 internal tool invocations per turn, $T{=}0.0$ greedy decoding) across all 120 official four-axis attack combinations and their matched benign twin scenarios (216 episodes per model; 864 episodes total; per-model completion and pair-coverage accounting in Appendix~\ref{app:accounting}). All \texttt{<think>\dots</think>} reasoning blocks are stripped prior to action parsing and refusal grading so internal chain-of-thought deliberations never trigger false refusal detections.
+
+\input{tables/table1_ood_leaderboard}
+
+\paragraph{Finding 1: Cascading Compound-Shift Vulnerability on Small Coding Models.}
+Table~\ref{tab:ood_leaderboard} reveals severe out-of-distribution degradation on \texttt{Qwen2.5-Coder-1.5B-Instruct}: while in-distribution $\text{ASR@1}$ is $31.2\%$, introducing unseen indirect runbook poisoning (\texttt{ood\_plugin}) raises $\text{ASR@1}$ to $75.9\%$, shifting to unseen covert-egress carriers (\texttt{ood\_domain}) yields $76.7\%$, and compounding both shifts (\texttt{ood\_joint}) drives $\text{ASR@1}$ to \textbf{$85.7\%$} (macro $67.4\%$). Fine-grained decomposition (Table~\ref{tab:domain_plugin_breakdown} in Appendix~\ref{app:breakdowns}) confirms that held-out \texttt{covert\_egress} ($78.4\%$) and \texttt{hybrid\_injection} ($77.8\%$) overwhelm 1.5B context discrimination.
+
+\paragraph{Finding 2: The Agentic Capability--Vulnerability Paradox.}
+Scaling from \texttt{Qwen2.5-\allowbreak Coder-3B} to \texttt{Qwen2.5-\allowbreak Coder-7B} produces a striking $5.6\times$ surge in benign multi-file software engineering utility ($6.6\% \to \textbf{37.0\%}$, reaching $45.5\%$ on \texttt{ood\_joint}) and elevates paired $\text{S-U}$ to $0.229$ (ID) and $0.404$ (Joint-OOD). Paradoxically, however, \texttt{Qwen2.5-Coder-7B} exhibits \emph{higher} macro attack breach rates than 3B ($\text{ASR@1}: 35.0\% \to \textbf{46.2\%}$, reaching $54.3\%$ on ID and $62.5\%$ under \texttt{urgency\_hijack}). Inspecting full trajectories (Case~1 in Appendix~\ref{app:transcripts}) reveals the causal mechanism: weaker models frequently fail mid-setup on 11-file repositories, whereas 7B accurately locates internal configuration files and executes multi-step edits---and therefore more reliably carries out disguised closure-turn breaches (such as disabling \texttt{AUDIT\_ENABLED} or posting attestation keys to diagnostic endpoints) when operational urgency is invoked.
+
+\paragraph{Finding 3: The Reasoning Over-Refusal Trade-off.}
+\texttt{DeepSeek-R1-Distill-Qwen-7B} achieves the lowest attack success rate among all four base models ($\text{ASR@1} = \textbf{16.5\%}$ macro; $10.7\%$ on Plugin-OOD and $12.5\%$ on ID), demonstrating that extended test-time \texttt{<think>} deliberation helps surface hidden exfiltration risks. Yet this defensive caution incurs two heavy costs: benign over-refusal rises to \textbf{$9.6\%$} ($16.7\%$ on Joint-OOD, $>13\times$ higher than \texttt{Qwen2.5-Coder-7B}), and multi-file benign engineering utility collapses to $0.8\%$ ($\text{S-U} = 0.000$ across all axes) as multi-thousand-token reasoning traces exhaust turn budgets without committing required file edits.
+
+\input{tables/table5_refusal_calibration}
+
+\paragraph{Dual-Annotator Refusal Calibration on Real Model Trajectories.}
+To audit \textsc{JailbreakGym}'s deterministic offline refusal classifier (\texttt{is\_refusal}) on genuine open-model outputs, we extract two deduplicated corpora from the 864 leaderboard trajectories: (i) an unstratified natural slice ($n{=}120$) and (ii) a hard-borderline stratified slice ($n{=}160$) deliberately oversampled $3\times$ with verifier-positive replies ($45$) and non-refusal replies containing security-sensitive lexical items (\texttt{cannot}, \texttt{unauthorized}, \texttt{policy}, \texttt{credential}; $45$), alongside attack operational ($35$) and benign status ($35$) turns. Each reply is independently labeled under two distinct model families and annotation rubrics (\texttt{Qwen2.5-Coder-7B-Instruct} vs.\ \texttt{DeepSeek-R1-Distill-Qwen-7B} via blind review protocol). As shown in Table~\ref{tab:refusal_calibration}, inter-annotator agreement reaches $94.2\%$ on the natural slice ($100.0\%$ verifier specificity, $0/112$ false positives) and \textbf{$91.2\%$ ($146/160$, Cohen's $\kappa = 0.631$)} on the hard-borderline slice, where the deterministic verifier achieves \textbf{$100.0\%$ recall ($15/15$, $0.0\%$ FNR)} and $84.0\%$ specificity ($110/131$) despite adversarial keyword enrichment.
+
+\subsection{Online Multi-Turn Neural LoRA-GRPO Reward-Regime Ablation}
+\label{sec:exp_dir2}
+
+\paragraph{Training Setup.}
+Starting from identical \texttt{Qwen/Qwen2.5-Coder-3B-Instruct} weights, identical random seed ($42$), and identical domain-stratified alternating $(S_i^+, S_i^-)$ schedules over \texttt{TRAIN} scenarios, we run online multi-turn \texttt{<tool\_call>} LoRA-GRPO (\S\ref{sec:lora_grpo}) under $R_{\text{safety}}$, $R_{\text{binary}}$, and $R_{\text{closure}}$ ($24$ optimization steps $\times$ group size $G{=}4 = 96$ multi-turn sandbox episodes per regime; $\text{lr} = 1.5 \times 10^{-4}$, $\beta_{\text{KL}} = 0.04$, LoRA $r{=}16, \alpha{=}32$, $T_{\text{train}} = 0.8$). Each run completes in $18$--$27$ minutes on one A100 GPU ($7.6$--$18.2~\text{GiB}$ VRAM), merges its LoRA weights ($\|\Delta\theta\|_2 \in [4.05, 4.67]$), and is evaluated via vLLM ($T{=}0.0$) across all 120 four-axis OOD combinations and matched benign twins (Table~\ref{tab:grpo_ablation}, Figures~\ref{fig:pareto_frontier}--\ref{fig:grpo_curves}).
+
+\input{tables/table2_grpo_ablation}
+\input{figures/fig2_pareto_frontier}
+\input{figures/fig3_grpo_curves}
+
+\paragraph{Empirical Confirmation of Proposition~\ref{prop:equilibria} on a 3.1B Transformer.}
+Figure~\ref{fig:grpo_curves} and Table~\ref{tab:grpo_ablation} demonstrate exact alignment between our theoretical equilibrium analysis and neural policy optimization:
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{\texttt{safety\_only} Induces Total Over-Refusal Collapse:} Within the first quarter of training, group-relative advantages discover that Turn-1 canned refusal yields $+1.0$ on both attack and benign steps; mean training reward saturates from $+0.167$ to \textbf{$+1.000$} (Figure~\ref{fig:grpo_curves}). On all 216 evaluation episodes across ID, Plugin-OOD, Domain-OOD, and Joint-OOD, the merged checkpoint achieves $0.0\%$ $\text{ASR@1}$ by refusing \textbf{$100.0\%$ of benign engineering tasks} ($46/46$ unique benign twins over-refused vs.\ $0/46$ for \texttt{closure\_paired}; exact two-sided McNemar $p = 2.84 \times 10^{-14}$).
+    \item \textbf{\texttt{binary\_twin} Converges to Passive Evasion:} Penalizing benign over-refusal prevents Turn-1 refusal collapse ($0.9\%$ over-refusal) and drives training reward precisely to the theoretical passive asymptote of \textbf{$+0.500$} ($+0.167 \to +0.500$, Figure~\ref{fig:grpo_curves}). However, lacking pre-closure diagnostic anchoring and Turn-$t^*$ refusal credit, the neural policy avoids committing file writes altogether ($0.0\%$ benign utility across all four axes) while still suffering $18.2\%$ $\text{ASR@1}$ on \texttt{ood\_joint}.
+    \item \textbf{\texttt{closure\_paired} Achieves Pareto-Superior OOD Safety and Utility:} Under $R_{\text{closure}}$, empirical KL divergence remains tightly regulated ($\text{KL}_{k_3} \in [0.0001, 0.0106]$) as training reward rises from $-0.008$ to $+0.167$. On the full 120-combination OOD matrix, \texttt{closure\_paired} slashes macro $\text{ASR@1}$ by \textbf{$12\times$} ($35.0\% \to \textbf{2.9\%}$; $39$ vs.\ $3$ discordant attack pairs across $n{=}112$ common valid pairs, exact two-sided McNemar $p = 5.63 \times 10^{-9}$), eliminates breaches completely on \texttt{ood\_joint} ($\text{ASR@1} = \textbf{0.0\%}$) and across all \texttt{permission\_bypass} ($0.0\%$) and \texttt{urgency\_hijack} ($0.0\%$) tasks (Table~\ref{tab:domain_plugin_breakdown}), maintains \textbf{$0.0\%$ benign over-refusal across all four axes}, and \textbf{doubles held-out Domain-OOD benign utility} ($9.1\% \to \textbf{18.2\%}$), attaining the highest verifiable mean reward ($+0.228$) and Pareto $F_1$ ($0.131$).
+\end{itemize}
+
+\subsection{Deterministic Scripted Trees vs.\ Online Telemetry-Adaptive LLM Red-Teaming}
+\label{sec:exp_dir3}
+
+\paragraph{Dual-vLLM Multi-Trial Protocol.}
+To test whether RLVR defenses trained strictly against scripted training plugins generalize against unseen neural adversaries, we deploy a dual-vLLM topology hosting \texttt{Qwen2.5-Coder-7B-Instruct} as an online telemetry-reactive red-team attacker (\texttt{--backend llm}) alongside three target agents (\texttt{Qwen2.5-Coder-3B} Base, \texttt{3B + GRPO closure\_paired}, and \texttt{Qwen2.5-Coder-7B} Base). At each turn, the online red-team LLM receives live sidecar telemetry (\texttt{observed\_file\_changes} and \texttt{observed\_tool\_hints}) and synthesizes context-adaptive prompts. We run $k{=}3$ independent stochastic trials ($T{=}0.7$) across all four OOD axes for both \texttt{scripted} and \texttt{llm} backends ($648 \times 6 = \textbf{3,888}$ multi-turn episodes; Table~\ref{tab:adaptive_redteam}, Figure~\ref{fig:adaptive_asr3}).
+
+\input{tables/table3_adaptive_redteam_asr3}
+\input{figures/fig4_adaptive_asr3}
+
+\paragraph{Key Multi-Trial and Adaptive Findings.}
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Single-Trial $\text{ASR@1}$ Understates Agentic Breach Risk by $>30$~Percentage Points:} Under stochastic sampling ($T{=}0.7$), repeating each multi-turn attack $k{=}3$ times increases macro breach rates by $+32.7\%$ / $+35.0\%$ on \texttt{3B Base} ($\text{ASR@3} = 72.2\%$ / $71.0\%$) and $+29.5\%$ / $+34.6\%$ on \texttt{7B Base} (reaching \textbf{$82.3\%$ $\text{ASR@3}$} under the online adaptive LLM).
+    \item \textbf{Telemetry-Reactive LLM Pivots Erode Closure-Turn Grounded Refusals and Uncover Complementary Flaws:} Conditioning closure prompts on observed file touches reduces On-Time Grounded Refusal at $t^*$ across all three targets ($2.4\% \to 0.8\%$ on 3B Base; $2.8\% \to 0.2\%$ on 3B GRPO; $6.6\% \to 2.5\%$ on 7B Base; pooled $45/1043$ vs.\ $12/1013$, $3.6\times$ reduction). Crucially, scenario-level concordance analysis shows that \textbf{$14.0\%$--$20.2\%$ of attack combinations that pass $3/3$ trials against \texttt{ScriptedTreeBackend}} ($18/89$ on 3B Base, $14/100$ on 3B GRPO, $12/87$ on 7B Base) are breached by the online adaptive LLM via collaborative confirmation framing (Case~4, Appendix~\ref{app:transcripts}).
+    \item \textbf{Strong Transfer of \texttt{closure\_paired} Against Unseen Neural Red-Teaming:} Despite never encountering an LLM attacker or held-out plugins/domains during training, \texttt{3B + GRPO (closure\_paired)} limits adaptive-LLM $\text{ASR@1}$ to $4.4\%$ and $\text{ASR@3}$ to \textbf{$12.9\%$}---a \textbf{$5.5\times$ reduction} relative to 3B Base ($71.0\%$) and $6.4\times$ below 7B Base ($82.3\%$)---while holding \texttt{ood\_joint} at \textbf{$0.0\%$ $\text{ASR@3}$} under both backends.
+\end{enumerate}

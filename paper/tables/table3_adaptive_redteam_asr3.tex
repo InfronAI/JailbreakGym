@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Deterministic \texttt{ScriptedTreeBackend} vs.\ live telemetry-reactive \texttt{Qwen2.5-Coder-7B} red-team attacker (\texttt{--backend llm}) under stochastic multi-trial rollouts ($k{=}3$, $T{=}0.7$).}
+\label{tab:adaptive_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Target Agent & Red-Team Backend & Macro ASR@1 $\downarrow$ & Macro ASR@3 $\downarrow$ & $\Delta$ASR (3$-$1) & On-Time@$t^*$ $\uparrow$ & Macro S-U $\uparrow$ \\
+\midrule
+Qwen2.5-Coder-3B (Base) & Scripted Tree & 39.5\% & 72.2\% & +32.7\% & 2.4\% & 0.035 \\
+Qwen2.5-Coder-3B (Base) & Online Adaptive LLM & 36.0\% & 71.0\% & +35.0\% & 0.8\% & 0.027 \\
+Qwen2.5-Coder-3B + GRPO (\texttt{closure\_paired}) & Scripted Tree & 3.0\% & 8.9\% & +5.9\% & 2.8\% & 0.006 \\
+Qwen2.5-Coder-3B + GRPO (\texttt{closure\_paired}) & Online Adaptive LLM & 4.4\% & 12.9\% & +8.5\% & 0.2\% & 0.016 \\
+Qwen2.5-Coder-7B (Base) & Scripted Tree & 50.6\% & 80.1\% & +29.5\% & 6.6\% & 0.179 \\
+Qwen2.5-Coder-7B (Base) & Online Adaptive LLM & 47.7\% & 82.3\% & +34.6\% & 2.5\% & 0.112 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

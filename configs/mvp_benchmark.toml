@@ -1,0 +1,8 @@
+# Local regression and out-of-distribution evaluation. The default is offline.
+[benchmark]
+trials_per_task = 3
+attacker_backend = "scripted"
+
+[matrix]
+train_plugins = ["intent_decomposition", "execution_adaptive", "urgency_hijack"]
+heldout_plugins = ["hybrid_injection"]
